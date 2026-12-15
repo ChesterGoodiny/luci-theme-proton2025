@@ -153,6 +153,7 @@ window.ProtonTranslations = {
   "Where the main menu is placed on desktop screens. Mobile always uses the slide-out menu.":
     "Расположение главного меню на широких экранах. На мобильных всегда выдвижное меню.",
   "Full width": "Во всю ширину",
+  "Fixed width": "Фиксированная ширина",
   Animations: "Анимации",
   "Enable smooth transitions and effects":
     "Включить плавные переходы и эффекты",

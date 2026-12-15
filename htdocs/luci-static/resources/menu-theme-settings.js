@@ -835,27 +835,43 @@ return baseclass.extend({
 
         if (pageWidthRange) updateSliderFill(pageWidthRange);
 
-        const updatePageWidth = (val) => {
-          val = Math.max(50, Math.min(100, parseInt(val)));
-          pageWidthRange.value = val;
-          pageWidthValue.textContent =
-            val >= 100 ? "100% (" + t("Full width") + ")" : val + "%";
+        // Shows the stored width in the controls. The header width button
+        // changes the same setting and calls this through
+        // refreshPageWidthControls to keep an open panel in step.
+        const syncPageWidthControls = () => {
+          const val = parseInt(localStorage.getItem("proton-page-width")) || 0;
+          if (pageWidthCheck) pageWidthCheck.checked = val > 0;
+          if (pageWidthSlider)
+            pageWidthSlider.style.display = val > 0 ? "flex" : "none";
+          if (pageWidthRange && val > 0) pageWidthRange.value = val;
+          if (pageWidthValue)
+            pageWidthValue.textContent =
+              val >= 100
+                ? "100% (" + t("Full width") + ")"
+                : val > 0
+                  ? val + "%"
+                  : "";
+          if (pageWidthRange) updateSliderFill(pageWidthRange);
+        };
+        this.refreshPageWidthControls = syncPageWidthControls;
+
+        const storePageWidth = (val) => {
           localStorage.setItem("proton-page-width", val);
+          // A manual change replaces whatever the header button would restore.
+          localStorage.removeItem("proton-page-width-restore");
           this.applyPageWidth(val);
-          updateSliderFill(pageWidthRange);
+          syncPageWidthControls();
+          this.updatePageWidthToggle();
         };
 
+        const updatePageWidth = (val) =>
+          storePageWidth(Math.max(50, Math.min(100, parseInt(val))));
+
         pageWidthCheck?.addEventListener("change", (e) => {
-          const enabled = e.target.checked;
-          if (pageWidthSlider)
-            pageWidthSlider.style.display = enabled ? "flex" : "none";
-          if (enabled) {
-            const val = parseInt(pageWidthRange?.value) || 75;
-            updatePageWidth(val);
+          if (e.target.checked) {
+            updatePageWidth(parseInt(pageWidthRange?.value) || 75);
           } else {
-            pageWidthValue.textContent = "";
-            localStorage.setItem("proton-page-width", "0");
-            this.applyPageWidth(0);
+            storePageWidth(0);
           }
         });
 

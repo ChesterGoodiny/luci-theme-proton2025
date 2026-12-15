@@ -152,6 +152,7 @@ window.ProtonTranslations = {
   "Where the main menu is placed on desktop screens. Mobile always uses the slide-out menu.":
     "Posizione del menu principale sugli schermi grandi. Su mobile si usa sempre il menu a scorrimento.",
   "Full width": "Larghezza piena",
+  "Fixed width": "Larghezza fissa",
   Animations: "Animazioni",
   "Enable smooth transitions and effects":
     "Abilita transizioni ed effetti fluidi",
