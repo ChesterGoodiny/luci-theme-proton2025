@@ -828,6 +828,12 @@ return baseclass.extend({
     const mq = window.matchMedia("(max-width: 800px)");
     const onViewportChange = (isMobile) => {
       this.ensureMenuPlacement(isMobile);
+      // Both are only created below for a page that loads in mobile width;
+      // without this, narrowing the window left no hamburger until a reload.
+      if (isMobile) {
+        this.ensureMobileMenuIcon();
+        this.addMobileMenuCloseButton();
+      }
       this.applyMenuCollapsed(
         !isMobile && this.getMenuMode() === "side" && this.getMenuCollapsed(),
         false,
