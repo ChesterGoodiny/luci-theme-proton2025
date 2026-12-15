@@ -646,11 +646,14 @@ return baseclass.extend({
       }
     } else {
       if (!menubarInner.contains(mainmenu)) {
-        const indicators =
+        // Original order is hostname, menu, search (+ header buttons),
+        // indicators. Placing the menu before #indicators put it after the
+        // search box and buttons, which then sat next to the hostname.
+        const anchor =
+          menubarInner.querySelector("#proton-search-container") ||
           menubarInner.querySelector("#indicators") ||
           menubar.querySelector("#indicators");
-        if (indicators)
-          indicators.insertAdjacentElement("beforebegin", mainmenu);
+        if (anchor) anchor.insertAdjacentElement("beforebegin", mainmenu);
         else menubarInner.appendChild(mainmenu);
       }
     }
