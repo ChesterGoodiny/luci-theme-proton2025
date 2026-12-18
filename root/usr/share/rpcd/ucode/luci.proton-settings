@@ -26,7 +26,7 @@ const VALID_OPTIONS = {
 	login_name: { default: '', pattern: 'any', maxlen: 128 },
 	// Custom login logo as a data URI. A ~200 KB image becomes a ~270 KB
 	// base64 string, so cap a bit above that.
-	login_logo: { default: '', pattern: 'any', maxlen: 300000 },
+	login_logo: { default: '', pattern: 'data_uri', maxlen: 300000 },
 	login_logo_only: { default: '0', values: ['0', '1'] },
 	animations: { default: '1', values: ['0', '1'] },
 	services_widget: { default: '1', values: ['0', '1'] },
@@ -73,7 +73,14 @@ function validateOption(name, value) {
 		return match(value, /^#[0-9a-fA-F]{6}$/) != null;
 	}
 
-	// Free-form string (optionally length-capped), e.g. the login logo.
+	if (opt.pattern === 'data_uri') {
+		return value === '' || (
+			(opt.maxlen == null || length(value) <= opt.maxlen) &&
+			match(value, /^data:image\/(png|jpeg|gif|webp|svg\+xml);base64,[A-Za-z0-9+\/=]+$/) != null
+		);
+	}
+
+	// Free-form string (optionally length-capped), e.g. login_name.
 	if (opt.pattern === 'any') {
 		return opt.maxlen == null || length(value) <= opt.maxlen;
 	}

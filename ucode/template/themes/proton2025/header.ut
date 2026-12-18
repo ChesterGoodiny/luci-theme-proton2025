@@ -76,7 +76,7 @@
 
 	// Expose the router hostname so the login-branding setting can
 	// pre-fill the display-name field with it.
-	window.protonHostname = {{ sprintf('%J', boardinfo.hostname ?? '') }};
+	window.protonHostname = {{ replace(sprintf('%J', boardinfo.hostname ?? ''), '<', '\\u003c') }};
 
 	var defaultZoom = '100';
 	var z = localStorage.getItem('proton-zoom') || defaultZoom;
@@ -134,7 +134,7 @@
 	// ÃÂ ÃÂ°Ã‘ÂÃÂºÃÂ»ÃÂ°ÃÂ´ÃÂºÃÂ° ÃÂ¼ÃÂµÃÂ½Ã‘Å½ Ã¢â‚¬â€ ÃÂµÃÂ´ÃÂ¸ÃÂ½Ã‘ÂÃ‘â€šÃÂ²ÃÂµÃÂ½ÃÂ½ÃÂ°Ã‘Â ÃÂ½ÃÂ°Ã‘ÂÃ‘â€šÃ‘â‚¬ÃÂ¾ÃÂ¹ÃÂºÃÂ°, ÃÂ¼ÃÂµÃÂ½Ã‘ÂÃ‘Å½Ã‘â€°ÃÂ°Ã‘Â Ã‘ÂÃ‘â€šÃ‘â‚¬Ã‘Æ’ÃÂºÃ‘â€šÃ‘Æ’Ã‘â‚¬Ã‘Æ’ DOM, ÃÂ¿ÃÂ¾Ã‘ÂÃ‘â€šÃÂ¾ÃÂ¼Ã‘Æ’
 	// ÃÂµÃ‘â€˜ ÃÂ½ÃÂµÃÂ»Ã‘Å’ÃÂ·Ã‘Â ÃÂ¶ÃÂ´ÃÂ°Ã‘â€šÃ‘Å’ ÃÂ¾Ã‘â€š ÃÂ°Ã‘ÂÃÂ¸ÃÂ½Ã‘â€¦Ã‘â‚¬ÃÂ¾ÃÂ½ÃÂ½ÃÂ¾ÃÂ³ÃÂ¾ settings-sync.js: ÃÂ¾ÃÂ½ ÃÂ´ÃÂ¾ÃÂ³ÃÂ¾ÃÂ½Ã‘ÂÃÂµÃ‘â€š UCI Ã‘â€šÃÂ¾ÃÂ»Ã‘Å’ÃÂºÃÂ¾
 	// Ã‘â€¡ÃÂµÃ‘â‚¬ÃÂµÃÂ· Ã‘ÂÃÂµÃÂºÃ‘Æ’ÃÂ½ÃÂ´Ã‘Æ’, ÃÂ¸ ÃÂ¼ÃÂµÃÂ½Ã‘Å½ ÃÂ½ÃÂ° ÃÂ³ÃÂ»ÃÂ°ÃÂ·ÃÂ°Ã‘â€¦ ÃÂ¿Ã‘â‚¬Ã‘â€¹ÃÂ³ÃÂ°ÃÂ»ÃÂ¾ ÃÂ¸ÃÂ· Ã‘Ë†ÃÂ°ÃÂ¿ÃÂºÃÂ¸ ÃÂ² ÃÂ±ÃÂ¾ÃÂºÃÂ¾ÃÂ²Ã‘Æ’Ã‘Å½ ÃÂºÃÂ¾ÃÂ»ÃÂ¾ÃÂ½ÃÂºÃ‘Æ’.
-	var uciMenu = {{ sprintf('%J', { mode: protonSettings.menu_mode, collapsed: protonSettings.menu_collapsed }) }};
+	var uciMenu = {{ replace(sprintf('%J', { mode: protonSettings.menu_mode, collapsed: protonSettings.menu_collapsed }), '<', '\\u003c') }};
 	var pendingUci = {};
 	try { pendingUci = JSON.parse(sessionStorage.getItem('proton-settings-pending') || '{}') || {}; } catch (e) {}
 	// Ãâ€ºÃÂ¾ÃÂºÃÂ°ÃÂ»Ã‘Å’ÃÂ½Ã‘â€¹ÃÂ¹ ÃÂ²Ã‘â€¹ÃÂ±ÃÂ¾Ã‘â‚¬, ÃÂµÃ‘â€°Ã‘â€˜ ÃÂ½ÃÂµ ÃÂ¿ÃÂ¾ÃÂ´Ã‘â€šÃÂ²ÃÂµÃ‘â‚¬ÃÂ¶ÃÂ´Ã‘â€˜ÃÂ½ÃÂ½Ã‘â€¹ÃÂ¹ ubus: UCI ÃÂ¿ÃÂ¾ÃÂºÃÂ° ÃÂ¾Ã‘â€šÃÂ´ÃÂ°Ã‘â€˜Ã‘â€š Ã‘ÂÃ‘â€šÃÂ°Ã‘â‚¬ÃÂ¾ÃÂµ ÃÂ·ÃÂ½ÃÂ°Ã‘â€¡ÃÂµÃÂ½ÃÂ¸ÃÂµ.
@@ -434,7 +434,7 @@ body {
 	// ÃÅ¸ÃÂ¾ÃÂ»ÃÂ½ÃÂ°Ã‘Â ÃÂºÃÂ°Ã‘â‚¬Ã‘â€šÃÂ° wireless-Ã‘Æ’Ã‘ÂÃ‘â€šÃ‘â‚¬ÃÂ¾ÃÂ¹Ã‘ÂÃ‘â€šÃÂ² ÃÂ¸ÃÂ· ubus (server-side, zero HTTP overhead)
 	// ÃÂ¡ÃÂ¾ÃÂ´ÃÂµÃ‘â‚¬ÃÂ¶ÃÂ¸Ã‘â€š band ÃÂ¸ Ã‘ÂÃÂ¿ÃÂ¸Ã‘ÂÃÂ¾ÃÂº ÃÂ¸ÃÂ½Ã‘â€šÃÂµÃ‘â‚¬Ã‘â€žÃÂµÃÂ¹Ã‘ÂÃÂ¾ÃÂ² ÃÂ´ÃÂ»Ã‘Â ÃÂºÃÂ°ÃÂ¶ÃÂ´ÃÂ¾ÃÂ³ÃÂ¾ radio
 	// ÃÅ¸Ã‘â‚¬ÃÂ¸ÃÂ¼ÃÂµÃ‘â‚¬: { "radio0": { band: "2g", interfaces: ["default_radio0"] }, "MT7981_1_1": { band: "5g", interfaces: ["default_MT7981_1_1"] } }
-	var _protonWirelessMap = {{ sprintf('%J', wirelessMap) }};
+	var _protonWirelessMap = {{ replace(sprintf('%J', wirelessMap), '<', '\\u003c') }};
 	window._protonWirelessMap = _protonWirelessMap;
 
 	// Set ÃÂ´ÃÂ»Ã‘Â ÃÂ±Ã‘â€¹Ã‘ÂÃ‘â€šÃ‘â‚¬ÃÂ¾ÃÂ¹ ÃÂ¿Ã‘â‚¬ÃÂ¾ÃÂ²ÃÂµÃ‘â‚¬ÃÂºÃÂ¸ ÃÂ¸ÃÂ¼Ã‘â€˜ÃÂ½ Ã‘Æ’Ã‘ÂÃ‘â€šÃ‘â‚¬ÃÂ¾ÃÂ¹Ã‘ÂÃ‘â€šÃÂ² (ÃÂ¾ÃÂ±Ã‘â‚¬ÃÂ°Ã‘â€šÃÂ½ÃÂ°Ã‘Â Ã‘ÂÃÂ¾ÃÂ²ÃÂ¼ÃÂµÃ‘ÂÃ‘â€šÃÂ¸ÃÂ¼ÃÂ¾Ã‘ÂÃ‘â€šÃ‘Å’)
