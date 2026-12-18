@@ -223,11 +223,15 @@ return baseclass.extend({
     this.loadAndApplyThemeSettings();
 
     this.whenDomReady(() => this.maybeInitThemeSettings());
-    this.whenDomReady(() => this.initThemeModeToggle());
+    this.whenDomReady(() => {
+      this.initThemeModeToggle();
+      this.initPageWidthToggle();
+    });
 
     window.addEventListener("proton-settings-synced", () => {
       this.loadAndApplyThemeSettings();
       this.updateThemeModeToggle();
+      this.updatePageWidthToggle();
       this._themeSettingsInit = false;
       this.maybeInitThemeSettings();
     });
@@ -384,6 +388,83 @@ return baseclass.extend({
     button.title = label;
     button.setAttribute("aria-label", label);
     button.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[mode]}</svg>`;
+  },
+
+  // Header button that sets the Page Width setting to 100% and back. It edits
+  // the same proton-page-width value as the settings panel, so the two stay in
+  // step. The width it replaced is kept in proton-page-width-restore (local to
+  // this browser, not synced) and brought back on the next click. CSS hides the
+  // button where it would change nothing (side menu, viewports narrower than
+  // the fixed width).
+  initPageWidthToggle() {
+    if (document.getElementById("proton-width-toggle")) return;
+
+    const anchor =
+      document.getElementById("proton-mode-toggle") ||
+      document.getElementById("proton-search-container") ||
+      document.getElementById("indicators");
+    if (!anchor || !anchor.parentNode) return;
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.id = "proton-width-toggle";
+    button.className = "proton-width-toggle";
+    button.addEventListener("click", () => this.togglePageWidth());
+
+    anchor.parentNode.insertBefore(
+      button,
+      anchor.id === "indicators" ? anchor : anchor.nextSibling,
+    );
+    this.updatePageWidthToggle();
+  },
+
+  getPageWidth() {
+    return parseInt(localStorage.getItem("proton-page-width")) || 0;
+  },
+
+  isPageFull() {
+    return this.getPageWidth() >= 100;
+  },
+
+  togglePageWidth() {
+    let next = 100;
+
+    if (this.isPageFull()) {
+      const previous = parseInt(localStorage.getItem("proton-page-width-restore"));
+      next = previous >= 50 && previous < 100 ? previous : 0;
+    } else {
+      localStorage.setItem("proton-page-width-restore", this.getPageWidth());
+    }
+
+    localStorage.setItem("proton-page-width", next);
+    this.applyPageWidth(next);
+    this.updatePageWidthToggle();
+    // Keep an open settings panel (System page) in step.
+    if (typeof this.refreshPageWidthControls === "function")
+      this.refreshPageWidthControls();
+  },
+
+  updatePageWidthToggle() {
+    const button = document.getElementById("proton-width-toggle");
+    if (!button) return;
+
+    const full = this.isPageFull();
+    const width = this.getPageWidth();
+    const state = full
+      ? this.translateThemeText("Full width")
+      : width > 0
+        ? width + "%"
+        : this.translateThemeText("Fixed width");
+    const label = `${this.translateThemeText("Page Width")}: ${state}`;
+    const arrows = full
+      ? '<path d="M3 12h7M14 12h7M7 8l3 4-3 4M17 8l-3 4 3 4"></path>'
+      : '<path d="M3 12h18M7 8l-4 4 4 4M17 8l4 4-4 4"></path>';
+
+    button.dataset.full = full ? "true" : "false";
+    button.title = label;
+    button.setAttribute("aria-label", label);
+    button.setAttribute("aria-pressed", full ? "true" : "false");
+    button.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${arrows}</svg>`;
   },
 
   translateThemeText(key) {
@@ -1774,19 +1855,33 @@ return baseclass.extend({
       );
       return;
     }
-    if (val >= 50 && val <= 100) {
-      document.documentElement.style.setProperty(
-        "--proton-page-max-width",
-        val + "%",
-        "important",
-      );
-    } else {
-      document.documentElement.style.setProperty(
-        "--proton-page-max-width",
-        "1200px",
-        "important",
-      );
-    }
+    const next = val >= 50 && val <= 100 ? val + "%" : "1200px";
+    const current = document.documentElement.style.getPropertyValue(
+      "--proton-page-max-width",
+    );
+    // Animate real changes only, not the first apply on load or a resize.
+    if (current && current !== next) this.animatePageWidth();
+    document.documentElement.style.setProperty(
+      "--proton-page-max-width",
+      next,
+      "important",
+    );
+  },
+
+  // The transition class is only present while the width is changing: a
+  // permanent max-width transition would make custom-pages.js measure
+  // mid-animation every time it clears and re-applies its inline max-width.
+  // Used by the slider and the header button alike.
+  animatePageWidth() {
+    const root = document.documentElement;
+    root.classList.add("proton-width-animating");
+
+    clearTimeout(this._pageWidthTimer);
+    this._pageWidthTimer = setTimeout(() => {
+      root.classList.remove("proton-width-animating");
+      // Let width-dependent code (table squeeze, charts, dropdowns) re-measure.
+      window.dispatchEvent(new Event("resize"));
+    }, 400);
   },
 
   applyAnimations(enabled) {

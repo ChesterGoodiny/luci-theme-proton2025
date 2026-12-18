@@ -607,7 +607,8 @@ a:active {
     position: relative;
 }
 
-.proton-mode-toggle {
+.proton-mode-toggle,
+.proton-width-toggle {
     flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
@@ -625,14 +626,36 @@ a:active {
 }
 
 .proton-mode-toggle:hover,
-.proton-mode-toggle:focus-visible {
+.proton-mode-toggle:focus-visible,
+.proton-width-toggle:hover,
+.proton-width-toggle:focus-visible {
     color: var(--proton-text);
     background: var(--proton-accent-glow);
 }
 
-.proton-mode-toggle:focus-visible {
+.proton-mode-toggle:focus-visible,
+.proton-width-toggle:focus-visible {
     outline: 2px solid var(--proton-accent);
     outline-offset: 1px;
+}
+
+/* Page width toggle: the side menu already ignores the page width, and below
+   the fixed width plus both gutters (1200px + 2 x 20px) fixed and full width
+   look the same, so the button would do nothing. */
+html.proton-menu-side .proton-width-toggle {
+    display: none;
+}
+
+@media (max-width: 1240px) {
+    .proton-width-toggle {
+        display: none;
+    }
+}
+
+/* Set only while the page width animates (see animatePageWidth). */
+html.proton-width-animating #menubar-inner,
+html.proton-width-animating #maincontent {
+    transition: max-width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .proton-search-wrapper {
