@@ -1636,14 +1636,28 @@ return baseclass.extend({
   },
 
   applyZoom(zoom) {
+    const root = document.documentElement;
+    const useFontZoom =
+      !(window.CSS && CSS.supports && CSS.supports("zoom", "1.1")) ||
+      (window.CSS && CSS.supports && CSS.supports("-moz-appearance", "none"));
+
     if (window.innerWidth < 800) {
-      document.documentElement.style.zoom = "";
-      document.documentElement.style.setProperty("--proton-zoom", 1);
+      root.style.zoom = "";
+      root.style.fontSize = "";
+      root.style.setProperty("--proton-zoom", 1);
       return;
     }
-    const scale = parseInt(zoom) / 100;
-    document.documentElement.style.zoom = scale;
-    document.documentElement.style.setProperty("--proton-zoom", scale);
+
+    const scale = (parseInt(zoom, 10) || 100) / 100;
+    if (useFontZoom) {
+      root.style.zoom = "";
+      root.style.setProperty("--proton-zoom", 1);
+      root.style.fontSize = scale === 1 ? "" : scale * 100 + "%";
+    } else {
+      root.style.fontSize = "";
+      root.style.zoom = scale;
+      root.style.setProperty("--proton-zoom", scale);
+    }
   },
 
   applyPageWidth(width) {
@@ -1651,7 +1665,7 @@ return baseclass.extend({
     if (window.innerWidth < 800) {
       document.documentElement.style.setProperty(
         "--proton-page-max-width",
-        "80%",
+        "100%",
         "important",
       );
       return;

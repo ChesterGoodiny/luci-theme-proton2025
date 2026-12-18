@@ -80,8 +80,19 @@
 
 	var defaultZoom = '100';
 	var z = localStorage.getItem('proton-zoom') || defaultZoom;
+	var useFontZoom = !(window.CSS && CSS.supports && CSS.supports('zoom', '1.1')) ||
+		(window.CSS && CSS.supports && CSS.supports('-moz-appearance', 'none'));
 	if (window.innerWidth >= 800) {
-		document.documentElement.style.zoom = z / 100;
+		var scale = (parseInt(z, 10) || 100) / 100;
+		if (useFontZoom) {
+			document.documentElement.style.zoom = '';
+			document.documentElement.style.setProperty('--proton-zoom', 1);
+			document.documentElement.style.fontSize = scale === 1 ? '' : (scale * 100) + '%';
+		} else {
+			document.documentElement.style.fontSize = '';
+			document.documentElement.style.zoom = scale;
+			document.documentElement.style.setProperty('--proton-zoom', scale);
+		}
 	}
 	var t = localStorage.getItem('proton-transparency');
 	if (t !== 'false') document.documentElement.classList.add('proton-transparency');
