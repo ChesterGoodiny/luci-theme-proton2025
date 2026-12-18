@@ -5,8 +5,7 @@
             "ubus": {
                 "luci.proton-temp": [
                     "getSensors",
-                    "getThresholds",
-                    "resetPeaks"
+                    "getThresholds"
                 ],
                 "luci.proton-system": [
                     "getSystemInfo"
@@ -44,7 +43,8 @@
         "write": {
             "ubus": {
                 "luci.proton-temp": [
-                    "setThresholds"
+                    "setThresholds",
+                    "resetPeaks"
                 ],
                 "luci.proton-settings": [
                     "setSetting",
