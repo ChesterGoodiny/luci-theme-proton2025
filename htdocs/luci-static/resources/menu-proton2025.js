@@ -646,11 +646,14 @@ return baseclass.extend({
       }
     } else {
       if (!menubarInner.contains(mainmenu)) {
-        const indicators =
+        // Original order is hostname, menu, search (+ header buttons),
+        // indicators. Placing the menu before #indicators put it after the
+        // search box and buttons, which then sat next to the hostname.
+        const anchor =
+          menubarInner.querySelector("#proton-search-container") ||
           menubarInner.querySelector("#indicators") ||
           menubar.querySelector("#indicators");
-        if (indicators)
-          indicators.insertAdjacentElement("beforebegin", mainmenu);
+        if (anchor) anchor.insertAdjacentElement("beforebegin", mainmenu);
         else menubarInner.appendChild(mainmenu);
       }
     }
@@ -825,6 +828,12 @@ return baseclass.extend({
     const mq = window.matchMedia("(max-width: 800px)");
     const onViewportChange = (isMobile) => {
       this.ensureMenuPlacement(isMobile);
+      // Both are only created below for a page that loads in mobile width;
+      // without this, narrowing the window left no hamburger until a reload.
+      if (isMobile) {
+        this.ensureMobileMenuIcon();
+        this.addMobileMenuCloseButton();
+      }
       this.applyMenuCollapsed(
         !isMobile && this.getMenuMode() === "side" && this.getMenuCollapsed(),
         false,
