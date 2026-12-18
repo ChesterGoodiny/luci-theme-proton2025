@@ -125,6 +125,7 @@
 		document.documentElement.style.setProperty('--proton-accent-rgb', c[a].rgb);
 	}
 	if (localStorage.getItem('proton-animations') === 'false') document.documentElement.classList.add('proton-no-animations');
+	if (localStorage.getItem('proton-mobile-bottom-nav') === 'false') document.documentElement.classList.add('proton-no-bottom-nav');
 	var pw = localStorage.getItem('proton-page-width');
 	if (pw && parseInt(pw) > 0 && window.innerWidth >= 800) {
 		document.documentElement.style.setProperty('--proton-page-max-width', pw + '%', 'important');
