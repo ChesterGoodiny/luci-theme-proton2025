@@ -36,6 +36,7 @@
     "proton-page-width": "page_width",
     "proton-menu-mode": "menu_mode",
     "proton-menu-collapsed": "menu_collapsed",
+    "proton-mobile-bottom-nav": "mobile_bottom_nav",
     "proton-background-pattern": "background_pattern",
     "proton-pattern-scale": "pattern_scale",
     "proton-custom-font": "custom_font",
@@ -66,6 +67,7 @@
     "custom_font",
     "tab_outline",
     "menu_collapsed",
+    "mobile_bottom_nav",
     "login_branding",
     "login_logo_only",
   ];

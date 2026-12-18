@@ -590,5 +590,15 @@ window.ProtonTranslations = {
     "Используйте целые числа от 0 до 150 °C при условии Тепло < Горячо < Критично.",
   "Controls when sensor readings change status. Values must satisfy Warm < Hot < Critical.":
     "Определяет, когда показания датчиков меняют статус. Должно выполняться Тепло < Горячо < Критично.",
-  "Disk space": "Дисковое пространство"
+  "Disk space": "Дисковое пространство",
+  "Mobile Bottom Bar": "Нижняя панель на мобильных",
+  "Show a fixed quick-navigation bar at the bottom of the screen on mobile devices.": "Показывать закреплённую панель быстрой навигации внизу экрана на мобильных устройствах.",
+  "Overview": "Обзор",
+  "Interfaces": "Интерфейсы",
+  "Wireless": "Wi-Fi",
+  "Firewall": "Межсетевой экран",
+  "Routes": "Маршруты",
+  "System": "Система",
+  "Menu": "Меню",
+  "Quick navigation": "Быстрая навигация"
 };
