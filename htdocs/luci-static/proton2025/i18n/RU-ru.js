@@ -590,5 +590,22 @@ window.ProtonTranslations = {
     "Используйте целые числа от 0 до 150 °C при условии Тепло < Горячо < Критично.",
   "Controls when sensor readings change status. Values must satisfy Warm < Hot < Critical.":
     "Определяет, когда показания датчиков меняют статус. Должно выполняться Тепло < Горячо < Критично.",
-  "Disk space": "Дисковое пространство"
+  "Disk space": "Дисковое пространство",
+  "Theme Preset": "Пресет оформления",
+  "Select preset…": "Выбрать пресет…",
+  "Proton Default": "Proton по умолчанию",
+  "Dark Minimal": "Тёмный минимализм",
+  "Frosted Light": "Светлое стекло",
+  "Compact Pro": "Компактный Pro",
+  "Quickly apply a curated combination of mode, accent, density, and blur.": "Быстро применить готовую комбинацию темы, акцента, плотности и размытия.",
+  "Blur Strength": "Сила размытия",
+  "Adjust backdrop blur intensity for translucent panels and modals (0–24 px).": "Интенсивность размытия фона для полупрозрачных панелей и окон (0–24 px).",
+  "UI Density": "Плотность интерфейса",
+  "Comfortable": "Стандартная",
+  "Compact": "Компактная",
+  "Control spacing inside tables, cards, and form rows.": "Размер отступов в таблицах, карточках и строках настроек.",
+  "Custom CSS": "Пользовательский CSS",
+  "Apply CSS": "Применить CSS",
+  "Clear": "Очистить",
+  "Optional CSS overrides stored in router configuration and included in backups.": "Дополнительные CSS-правила, сохраняемые в конфигурации роутера и резервных копиях."
 };
