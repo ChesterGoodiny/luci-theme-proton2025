@@ -559,9 +559,9 @@ function installUpdate() {
         let installCommand = '';
 
         if (packageManager == 'apk') {
-                installCommand = "apk add --allow-untrusted '" + packagePath + "'";
+                installCommand = "flock -x /tmp/ipkg.lock apk add --allow-untrusted '" + packagePath + "'";
         } else {
-                installCommand = "opkg install '" + packagePath + "'";
+                installCommand = "flock -x /tmp/ipkg.lock opkg install '" + packagePath + "'";
         }
 
         const installResult = runCommand("(" + installCommand + " >/tmp/proton2025-update.log 2>&1 && echo ok) || echo fail");
