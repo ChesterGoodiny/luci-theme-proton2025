@@ -141,6 +141,7 @@
   var PER_PAGE_STYLES = [
     ["cascade-dashboard.css", [["^", "admin-dashboard"]]],
     ["cascade-diagnostics.css", [["=", "admin-network-diagnostics"]]],
+    ["cascade-filemanager.css", [["=", "admin-system-filemanager"]]],
     ["cascade-leds.css", [["=", "admin-system-leds"]]],
     [
       "cascade-logs.css",
@@ -604,6 +605,8 @@
           if (L.env) L.env.requestpath = nodeInfo.route.split("/");
         } catch (e) {
         }
+
+        updateDocumentTitle(nodeInfo);
       })
       .catch(function (err) {
         _inflight = false;
@@ -619,6 +622,22 @@
   function swapDataPage(nodeInfo) {
     try {
       document.body.dataset.page = nodeInfo.pathSegments.join("-");
+    } catch (e) {
+    }
+  }
+
+  function updateDocumentTitle(nodeInfo) {
+    try {
+      var rawTitle = nodeInfo && nodeInfo.title ? String(nodeInfo.title) : "";
+      var titleText =
+        rawTitle && typeof window._ === "function"
+          ? window._(rawTitle)
+          : rawTitle;
+      var host =
+        typeof window.protonHostname === "string" && window.protonHostname
+          ? window.protonHostname
+          : "?";
+      document.title = (titleText ? titleText + " | " : "") + host + " | LuCI";
     } catch (e) {
     }
   }
