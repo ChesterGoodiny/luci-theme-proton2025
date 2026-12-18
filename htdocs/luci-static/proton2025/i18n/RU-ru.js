@@ -590,5 +590,18 @@ window.ProtonTranslations = {
     "Используйте целые числа от 0 до 150 °C при условии Тепло < Горячо < Критично.",
   "Controls when sensor readings change status. Values must satisfy Warm < Hot < Critical.":
     "Определяет, когда показания датчиков меняют статус. Должно выполняться Тепло < Горячо < Критично.",
-  "Disk space": "Дисковое пространство"
+  "Disk space": "Дисковое пространство",
+  "Action": "Действие",
+  "Switch Theme Mode (Auto / Light / Dark)": "Переключить режим темы (Авто / Светлая / Тёмная)",
+  "Cycle theme appearance between Auto, Light, and Dark": "Переключить оформление между Авто, Светлой и Тёмной темой",
+  "Toggle Sidebar / Menu Layout": "Переключить боковую панель / макет меню",
+  "Collapse/expand the sidebar or switch between top and side menu": "Свернуть/развернуть боковую панель или сменить расположение меню",
+  "Toggle Compact UI Density": "Переключить компактную плотность интерфейса",
+  "Switch between Comfortable and Compact spacing": "Переключить между обычными и компактными отступами",
+  "Open Theme Settings": "Открыть настройки темы",
+  "Open Proton2025 appearance and layout settings": "Открыть настройки оформления и макета Proton2025",
+  "Rebuild Search Index": "Пересобрать индекс поиска",
+  "Open search index tools to rebuild or refresh cached entries": "Открыть инструменты индекса поиска для пересборки кэша",
+  "Reboot Router": "Перезагрузить роутер",
+  "Open System → Reboot page": "Открыть страницу System → Reboot"
 };

@@ -832,6 +832,18 @@ a:active {
     line-height: 1.35;
 }
 
+.proton-search-badge-action {
+    flex: 0 0 auto;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--proton-accent);
+    background: rgba(var(--proton-accent-rgb, 94, 158, 255), 0.14);
+    border: 1px solid rgba(var(--proton-accent-rgb, 94, 158, 255), 0.28);
+}
+
 .proton-search-result-meta {
     display: block;
     font-size: 0.73rem;
