@@ -5356,8 +5356,8 @@ body.modal-overlay-active #modal_overlay {
 
     #mainmenu ul:not(.active)>li.selected:not(.proton-section-collapsed)>ul,
     #mainmenu li.active>ul {
-        max-height: 800px;
-        overflow-y: auto;
+        max-height: 2400px;
+        overflow-y: visible;
     }
 
     #maincontent {
@@ -6309,8 +6309,9 @@ body.modal-overlay-active #modal_overlay {
     }
 
     #mainmenu li>ul {
-        max-height: none;
-        overflow: visible;
+        max-height: calc((100vh - 84px) / var(--proton-zoom, 1));
+        overflow-y: auto;
+        overscroll-behavior: contain;
         position: absolute;
         left: 0;
         top: calc(100% + 6px);
@@ -6629,7 +6630,7 @@ body.modal-overlay-active #modal_overlay {
 
     html.proton-menu-side:not(.proton-menu-collapsed) #mainmenu ul:not(.active)>li.selected:not(.proton-section-collapsed)>ul,
     html.proton-menu-side:not(.proton-menu-collapsed) #mainmenu li.active>ul {
-        max-height: 1200px;
+        max-height: 2400px;
         transition: max-height 0.4s ease-in-out;
     }
 
@@ -6639,7 +6640,7 @@ body.modal-overlay-active #modal_overlay {
 
     html.proton-menu-side:not(.proton-menu-collapsed) #mainmenu ul:not(.active)>li.selected:not(.proton-section-collapsed):hover>ul,
     html.proton-menu-side:not(.proton-menu-collapsed) #mainmenu li.active:hover>ul {
-        max-height: 1200px;
+        max-height: 2400px;
     }
 
     html.proton-menu-side #mainmenu .mainmenu.l2 {
