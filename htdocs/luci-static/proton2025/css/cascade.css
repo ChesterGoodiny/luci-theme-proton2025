@@ -11485,3 +11485,50 @@ html body #maincontent #view .table .tr button[data-proton-system-action]::befor
         height: 44px;
     }
 }
+
+/* ============================================================================
+   Page Breadcrumbs
+   ============================================================================ */
+
+.proton-breadcrumbs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0 0 12px 0;
+    padding: 0 2px;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--proton-fg-secondary, #8b949e);
+}
+
+.proton-breadcrumb-link {
+    color: var(--proton-fg-secondary, #8b949e);
+    text-decoration: none;
+    border-radius: 6px;
+    padding: 2px 6px;
+    margin: -2px -6px;
+    transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.proton-breadcrumb-link:hover {
+    color: var(--proton-accent, #5e9eff);
+    background-color: rgba(var(--proton-accent-rgb, 94, 158, 255), 0.1);
+}
+
+.proton-breadcrumb-sep {
+    opacity: 0.55;
+    user-select: none;
+}
+
+.proton-breadcrumb-current {
+    color: var(--proton-fg, #e6edf3);
+    font-weight: 500;
+}
+
+@media (max-width: 640px) {
+    .proton-breadcrumbs {
+        margin-bottom: 10px;
+        font-size: 0.78rem;
+    }
+}

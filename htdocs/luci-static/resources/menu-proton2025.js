@@ -863,6 +863,8 @@ return baseclass.extend({
       if (node) this.renderTabMenu(node, url);
     }
 
+    this.renderBreadcrumbs(this._menuTree, L.env.dispatchpath);
+
     const navToggle = document.querySelector("#menubar .navigation");
     if (navToggle)
       navToggle.addEventListener(
@@ -1107,6 +1109,97 @@ return baseclass.extend({
     return ul;
   },
 
+  renderBreadcrumbs(tree, pathSegments) {
+    try {
+      const maincontent = document.getElementById("maincontent");
+      if (!maincontent) return;
+
+      let nav = document.getElementById("proton-breadcrumbs");
+      if (!tree || !Array.isArray(pathSegments) || pathSegments.length < 2) {
+        if (nav) nav.remove();
+        return;
+      }
+
+      let node = tree.children && tree.children[pathSegments[0]];
+      if (!node) {
+        if (nav) nav.remove();
+        return;
+      }
+
+      const urlParts = [pathSegments[0]];
+      const crumbs = [];
+
+      for (let i = 1; i < pathSegments.length; i++) {
+        const seg = pathSegments[i];
+        node = node.children && node.children[seg];
+        if (!node) break;
+        urlParts.push(seg);
+        if (node.title) {
+          crumbs.push({
+            title: _(node.title),
+            url: L.url.apply(L, urlParts),
+            clickable: !!(
+              node.action &&
+              typeof node.action === "object" &&
+              node.satisfied !== false
+            ),
+          });
+        }
+      }
+
+      if (crumbs.length < 2) {
+        if (nav) nav.remove();
+        return;
+      }
+
+      if (!nav) {
+        nav = document.createElement("nav");
+        nav.id = "proton-breadcrumbs";
+        nav.className = "proton-breadcrumbs";
+        nav.setAttribute("aria-label", "Breadcrumb");
+        const tabmenu = document.getElementById("tabmenu");
+        maincontent.insertBefore(
+          nav,
+          tabmenu && tabmenu.parentNode === maincontent
+            ? tabmenu
+            : maincontent.firstChild,
+        );
+      }
+
+      const frag = document.createDocumentFragment();
+      crumbs.forEach((crumb, idx) => {
+        if (idx > 0) {
+          const sep = document.createElement("span");
+          sep.className = "proton-breadcrumb-sep";
+          sep.setAttribute("aria-hidden", "true");
+          sep.textContent = "›";
+          frag.appendChild(sep);
+        }
+
+        const isLast = idx === crumbs.length - 1;
+        if (!isLast && crumb.clickable && crumb.url) {
+          const a = document.createElement("a");
+          a.className = "proton-breadcrumb-link";
+          a.href = crumb.url;
+          a.textContent = crumb.title;
+          frag.appendChild(a);
+        } else {
+          const span = document.createElement("span");
+          span.className = isLast
+            ? "proton-breadcrumb-current"
+            : "proton-breadcrumb-label";
+          if (isLast) span.setAttribute("aria-current", "page");
+          span.textContent = crumb.title;
+          frag.appendChild(span);
+        }
+      });
+
+      nav.replaceChildren(frag);
+    } catch (e) {
+      console.warn("[Proton2025 menu] renderBreadcrumbs:", e);
+    }
+  },
+
   updateActiveMenu(pathSegments) {
     try {
       const L = window.L;
@@ -1164,6 +1257,8 @@ return baseclass.extend({
           if (node) this.renderTabMenu(node, url);
         }
       }
+
+      this.renderBreadcrumbs(this._menuTree, pathSegments);
     } catch (e) {
       console.warn("[Proton2025 menu] updateActiveMenu:", e);
     }
