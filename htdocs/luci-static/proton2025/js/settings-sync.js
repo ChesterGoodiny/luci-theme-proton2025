@@ -289,10 +289,25 @@
 
   let isSyncingFromUci = false;
 
-  const originalSetItem = localStorage.setItem.bind(localStorage);
+  // Hook Storage.prototype, not the localStorage object: assigning
+  // localStorage.setItem = fn makes Firefox (which follows the Web Storage
+  // spec) store fn under the key "setItem" instead of replacing the method,
+  // so no write was ever queued for the router and the next sync reverted it.
+  const nativeSetItem = Storage.prototype.setItem;
+  const originalSetItem = nativeSetItem.bind(localStorage);
 
-  localStorage.setItem = function (key, value) {
-    originalSetItem(key, value);
+  // Drop the stray key the old assignment left behind in Firefox.
+  try {
+    if (/^function\b/.test(localStorage.getItem("setItem") || "")) {
+      localStorage.removeItem("setItem");
+    }
+  } catch (err) {}
+
+  Storage.prototype.setItem = function (key, value) {
+    nativeSetItem.call(this, key, value);
+
+    // sessionStorage (pending changes) goes through here as well.
+    if (this !== localStorage) return;
 
     if (SETTINGS_MAP[key] && !isSyncingFromUci) {
       const uciName = SETTINGS_MAP[key];
