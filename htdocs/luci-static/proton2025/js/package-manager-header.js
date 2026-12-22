@@ -239,6 +239,28 @@
     }
   }
 
+  // Единицы в title LuCI: KiB/MiB/GiB/TiB и их короткие/русские варианты.
+  const SIZE_FACTORS = {
+    b: 1, "б": 1,
+    k: 1024, kb: 1024, kib: 1024, "к": 1024, "кб": 1024, "киб": 1024,
+    m: 1048576, mb: 1048576, mib: 1048576, "м": 1048576, "мб": 1048576, "миб": 1048576,
+    g: 1073741824, gb: 1073741824, gib: 1073741824, "г": 1073741824, "гб": 1073741824, "гиб": 1073741824,
+    t: 1099511627776, tb: 1099511627776, tib: 1099511627776, "т": 1099511627776, "тб": 1099511627776, "тиб": 1099511627776,
+    p: 1125899906842624, pb: 1125899906842624, pib: 1125899906842624, "п": 1125899906842624, "пб": 1125899906842624, "пиб": 1125899906842624
+  };
+
+  function sizeFactor(unit) {
+    return SIZE_FACTORS[String(unit || "").toLowerCase()] || 1;
+  }
+
+  function parseSize(value) {
+    const m = String(value || "").match(/([\d.]+)\s*([A-Za-zА-Яа-я]{1,4})/);
+    if (!m) return null;
+    const num = parseFloat(m[1]);
+    if (isNaN(num)) return null;
+    return { value: num, unit: m[2], bytes: num * sizeFactor(m[2]) };
+  }
+
   function updateDisk(pill, label, pct, src) {
     const source = src || pill;
     const title = source.title || "";
@@ -249,19 +271,23 @@
     const pm = title.match(/(\d+)\s*%/);
     let pctVal = pm ? parseInt(pm[1], 10) : 0;
 
-    // пары «число единица»: первая — занято, вторая — всего
-    const pairs = title.match(/[\d.]+\s*[A-Za-zА-Яа-я]{2,4}/g) || [];
+    // пары «число единица»: первая — занято, вторая — всего, третья — свободно
+    const pairs = title.match(/[\d.]+\s*[A-Za-zА-Яа-я]{1,4}/g) || [];
+    const used = pairs.length >= 2 ? parseSize(pairs[0]) : null;
+    const total = pairs.length >= 2 ? parseSize(pairs[1]) : null;
+    const freeSize = pairs.length >= 3 ? parseSize(pairs[2]) : null;
     let free = null;
     let unit = "";
-    if (pairs.length >= 2) {
-      const used = parseFloat(pairs[0]);
-      const total = parseFloat(pairs[1]);
-      const um = pairs[1].match(/([A-Za-zА-Яа-я]{2,4})$/);
-      if (um) unit = um[1];
-      if (total > 0) {
-        free = total - used;
-        if (!pctVal) pctVal = Math.round((used / total) * 100);
-      }
+    if (used && total && total.bytes > 0 && !pctVal) {
+      pctVal = Math.round((used.bytes / total.bytes) * 100);
+    }
+    if (freeSize) {
+      // LuCI уже посчитал свободное место — берём готовое значение и его единицу
+      free = Math.max(0, freeSize.value);
+      unit = freeSize.unit;
+    } else if (used && total && total.bytes > 0) {
+      unit = total.unit;
+      free = Math.max(0, total.bytes - used.bytes) / sizeFactor(unit);
     }
 
     if (title) pill.title = title;
