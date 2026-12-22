@@ -45,6 +45,17 @@ jobs:
             PACKAGE_VERSION="0.$(date +%y%m%d).${GITHUB_RUN_NUMBER}"
           fi
 
+          # Exercise both native RC formats on pull requests without publishing a tag.
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            PACKAGE_VERSION+="-rc1"
+          fi
+          if [[ "$PACKAGE_VERSION" =~ ^[0-9]+(\.[0-9]+)+-rc[0-9]+$ ]]; then
+            if [[ "${{ matrix.package_format }}" == apk ]]; then
+              PACKAGE_VERSION="${PACKAGE_VERSION/-rc/_rc}"
+            else
+              PACKAGE_VERSION="${PACKAGE_VERSION/-rc/~rc}"
+            fi
+          fi
           echo "PACKAGE_VERSION=$PACKAGE_VERSION" >> "$GITHUB_ENV"
           echo "PACKAGE_RELEASE=1" >> "$GITHUB_ENV"
           echo "SDK_ARCHIVE=$RUNNER_TEMP/sdk/$(basename "${{ matrix.sdk_url }}")" >> "$GITHUB_ENV"
@@ -105,6 +116,7 @@ jobs:
 
           cat >> .config << 'CONFIG_END'
           CONFIG_PACKAGE_luci-theme-proton2025=m
+          CONFIG_PACKAGE_luci-i18n-proton2025-de=m
           CONFIG_END
 
           if [ "$PACKAGE_FORMAT" = "apk" ]; then
@@ -125,9 +137,9 @@ jobs:
 
           mkdir -p "$GITHUB_WORKSPACE/dist/$PACKAGE_FORMAT"
           if [ "$PACKAGE_FORMAT" = "apk" ]; then
-            find bin/packages -type f -name "luci-theme-proton2025-*.apk" -print > "$RUNNER_TEMP/package-files.txt"
+            find bin/packages -type f \( -name "luci-theme-proton2025-*.apk" -o -name "luci-i18n-proton2025-de-*.apk" \) -print > "$RUNNER_TEMP/package-files.txt"
           else
-            find bin/packages -type f -name "luci-theme-proton2025_*.ipk" -print > "$RUNNER_TEMP/package-files.txt"
+            find bin/packages -type f \( -name "luci-theme-proton2025_*.ipk" -o -name "luci-i18n-proton2025-de_*.ipk" \) -print > "$RUNNER_TEMP/package-files.txt"
           fi
 
           if [ ! -s "$RUNNER_TEMP/package-files.txt" ]; then
@@ -147,19 +159,39 @@ jobs:
       - name: Check package contents
         run: |
           cd "$GITHUB_WORKSPACE/dist/${{ matrix.package_format }}"
-          mkdir -p "$RUNNER_TEMP/check/root"
-          if [ "${{ matrix.package_format }}" = "ipk" ]; then
-            tar -xzOf ./*.ipk ./data.tar.gz | tar -tz > "$RUNNER_TEMP/check/files.txt"
-          else
-            "$SDK_DIR/staging_dir/host/bin/apk" --allow-untrusted extract \
-              --destination "$RUNNER_TEMP/check/root" ./*.apk
-            (cd "$RUNNER_TEMP/check/root" && find . -type f) > "$RUNNER_TEMP/check/files.txt"
-          fi
-          if grep -E '\.(js|css)\.o$' "$RUNNER_TEMP/check/files.txt"; then
-            echo "Minification failed: leftover .o files in the package" >&2
-            exit 1
-          fi
-          grep -q 'luci-static/proton2025/js/package-upload.js' "$RUNNER_TEMP/check/files.txt"
+          format="${{ matrix.package_format }}"
+          theme=(luci-theme-proton2025*."$format")
+          locale=(luci-i18n-proton2025-de*."$format")
+          test "${#theme[@]}" -eq 1 && test -f "$theme"
+          test "${#locale[@]}" -eq 1 && test -f "$locale"
+          test "${theme#luci-theme-proton2025}" = "${locale#luci-i18n-proton2025-de}"
+          for package in "$theme" "$locale"; do
+            dest="$RUNNER_TEMP/check/$package"
+            mkdir -p "$dest"
+            if [ "$format" = ipk ]; then
+              tar -xzOf "$package" ./data.tar.gz | tar -xz -C "$dest"
+            else
+              "$SDK_DIR/staging_dir/host/bin/apk" --allow-untrusted extract \
+                --destination "$dest" "$package"
+            fi
+            if find "$dest" -type f | grep -E '\.(js|css)\.o$'; then
+              echo "Minification failed: leftover .o files in $package" >&2
+              exit 1
+            fi
+          done
+          base="$RUNNER_TEMP/check/$theme"
+          i18n=www/luci-static/proton2025/i18n
+          de="$RUNNER_TEMP/check/$locale/$i18n"
+          test -s "$base/www/luci-static/proton2025/js/package-upload.js"
+          test -s "$base/usr/libexec/proton2025-locale"
+          test ! -e "$base/$i18n/DE-de.js"
+          for lang in EN-en RU-ru UK-uk ZH-zh ZH-tw ES-es FR-fr IT-it PL-pl PT-pt; do
+            test -s "$base/$i18n/$lang.js"
+          done
+          test -s "$de/DE-de.js"
+          test "$(find "$de" -name '*.js' | wc -l)" -eq 1
+          cmp "$base/$i18n/theme.version" "$de/de.version"
+          test "$(cat "$de/de.version")" = "$PACKAGE_VERSION-r$PACKAGE_RELEASE"
 
       - name: Upload ${{ matrix.package_format }} artifact
         uses: actions/upload-artifact@v7
@@ -190,7 +222,9 @@ jobs:
           merge-multiple: true
 
       - name: Show release files
-        run: ls -lah dist
+        run: |
+          ls -lah dist
+          test "$(find dist -type f | wc -l)" -eq 4
 
       # The release text was the install instructions only, so the changes of
       # every release had to be pasted from CHANGELOG.md by hand. Take the
@@ -271,6 +305,9 @@ jobs:
 
           To install by hand, take the exact file name from the assets below:
           `.apk` if `command -v apk` prints a path, `.ipk` otherwise.
+          For German LuCI, install the theme first. The matching
+          `luci-i18n-proton2025-de` package is downloaded automatically after login.
+          Other languages are included in the main theme package.
           INSTALL_END
           } > "$NOTES"
 
@@ -290,6 +327,7 @@ jobs:
       - name: Create Release
         uses: softprops/action-gh-release@v3
         with:
+          prerelease: ${{ contains(github.ref_name, '-rc') }}
           files: dist/*
           body_path: ${{ runner.temp }}/release-notes.md
         env:

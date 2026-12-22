@@ -106,301 +106,299 @@ return baseclass.extend({
             .replace(/>/g, "&gt;")
             .replace(/"/g, "&quot;");
 
+        const iconPaths = {
+          appearance: "M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1.6-3.2l-.8-1a2 2 0 0 1 1.6-3.2H18a3 3 0 0 0 3-3C21 6.4 16.9 3 12 3ZM7 12h.6M10 8h.6M15 8h.6",
+          layout: "M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2ZM3 9h18M9 9v11",
+          features: "M3 7h3m5 0h10M3 17h10m5 0h3M11 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0ZM18 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 1 1 5 0Z",
+          tools: "M14 5a5 5 0 0 0-1.6 5.2L4 18.5A1.8 1.8 0 0 0 6.5 21l8.4-8.4A5 5 0 0 0 21 6l-3.5 3.5-3-3L18 3a5 5 0 0 0-4 2Z",
+          tabs: "M3 6h7l2 3h9v10H3ZM14 5h6",
+          login: "M13 4h6a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6M3 12h12m-5-5 5 5-5 5",
+          css: "m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16",
+          update: "M20 5v6h-6M20 11a8 8 0 1 0-1.4 6",
+          search: "M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6",
+          backup: "M3 4h18v5H3ZM5 9v11h14V9M10 13h4",
+        };
+        const icon = (name) =>
+          `<svg class="proton-settings-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${iconPaths[name]}"/></svg>`;
+
         const settingsHTML = `
         <div id="proton-theme-settings" class="proton-settings-card">
           <div class="proton-settings-card-head">
-            <h4 class="proton-settings-card-title">${t(
+            <h4 class="proton-settings-card-title" id="proton-settings-title">${t(
               "Proton2025 Theme Settings",
             )}</h4>
-          </div>
-
-          <div class="proton-tabs-navigation" role="tablist">
-            <button type="button" class="proton-tab-button active" data-tab="appearance" role="tab" aria-selected="true">${t("Appearance")}</button>
-            <button type="button" class="proton-tab-button" data-tab="layout" role="tab" aria-selected="false">${t("Layout")}</button>
-            <button type="button" class="proton-tab-button" data-tab="features" role="tab" aria-selected="false">${t("Features")}</button>
-            <button type="button" class="proton-tab-button" data-tab="tools" role="tab" aria-selected="false">${t("Tools")}</button>
+            <div class="proton-tabs-navigation" role="tablist" aria-labelledby="proton-settings-title">
+              <button type="button" class="proton-tab-button active" data-tab="appearance" role="tab" aria-selected="true">${icon("appearance")}${t("Appearance")}</button>
+              <button type="button" class="proton-tab-button" data-tab="layout" role="tab" aria-selected="false">${icon("layout")}${t("Layout")}</button>
+              <button type="button" class="proton-tab-button" data-tab="features" role="tab" aria-selected="false">${icon("features")}${t("Features")}</button>
+              <button type="button" class="proton-tab-button" data-tab="tools" role="tab" aria-selected="false">${icon("tools")}${t("Tools")}</button>
+            </div>
           </div>
 
           <div class="proton-tab-content active" id="tab-appearance" role="tabpanel">
 
-          <div class="cbi-value">
-            <label class="cbi-value-title" for="proton-preset-select">${t(
-              "Theme Preset",
-            )}</label>
-            <div class="cbi-value-field">
-              <select id="proton-preset-select" class="cbi-input-select">
-                <option value="">${t("Select preset…")}</option>
-                <option value="default">${t("Proton Default")}</option>
-                <option value="dark-minimal">${t("Dark Minimal")}</option>
-                <option value="frosted-light">${t("Frosted Light")}</option>
-                <option value="compact-pro">${t("Compact Pro")}</option>
-              </select>
-              <div class="cbi-value-description">${t(
-                "Quickly apply a curated combination of mode, accent, density, and blur.",
-              )}</div>
-            </div>
-          </div>
-
-          <div class="cbi-value">
-            <label class="cbi-value-title" for="proton-mode-select">${t(
-              "Theme Mode",
-            )}</label>
-            <div class="cbi-value-field">
-              <select id="proton-mode-select" class="cbi-input-select">
-                <option value="auto" ${
-                  settings.themeMode === "auto" ? "selected" : ""
-                }>${t("Auto")} (${t("System")})</option>
-                <option value="dark" ${
-                  settings.themeMode === "dark" ? "selected" : ""
-                }>${t("Dark")}</option>
-                <option value="light" ${
-                  settings.themeMode === "light" ? "selected" : ""
-                }>${t("Light")}</option>
-              </select>
-              <div class="cbi-value-description">${t(
-                "Choose light, dark, or follow system theme",
-              )}</div>
-            </div>
-          </div>
-
-          <div class="cbi-value">
-            <label class="cbi-value-title" for="proton-accent-select">${t(
-              "Accent Color",
-            )}</label>
-            <div class="cbi-value-field">
-              <div style="display: flex; align-items: center; gap: 10px;">
-                <select id="proton-accent-select" class="cbi-input-select" style="flex: 1 1 auto; min-width: 0;">
-                  <option value="default" ${
-                    settings.accentColor === "default" ? "selected" : ""
-                  }>${t("Neutral")}</option>
-                  <option value="blue" ${
-                    settings.accentColor === "blue" ? "selected" : ""
-                  }>${t("Blue")} (${t("Default")})</option>
-                  <option value="purple" ${
-                    settings.accentColor === "purple" ? "selected" : ""
-                  }>${t("Purple")}</option>
-                  <option value="green" ${
-                    settings.accentColor === "green" ? "selected" : ""
-                  }>${t("Green")}</option>
-                  <option value="orange" ${
-                    settings.accentColor === "orange" ? "selected" : ""
-                  }>${t("Orange")}</option>
-                  <option value="red" ${
-                    settings.accentColor === "red" ? "selected" : ""
-                  }>${t("Red")}</option>
-                  <option value="custom" ${
-                    settings.accentColor === "custom" ? "selected" : ""
-                  }>${t("Custom")}</option>
+          <div class="proton-appearance-grid">
+            <div class="cbi-value">
+              <label class="cbi-value-title" for="proton-preset-select">${t(
+                "Theme Preset",
+              )}</label>
+              <div class="cbi-value-field">
+                <select id="proton-preset-select" class="cbi-input-select">
+                  <option value="">${t("Select preset…")}</option>
+                  <option value="default">${t("Proton Default")}</option>
+                  <option value="dark-minimal">${t("Dark Minimal")}</option>
+                  <option value="frosted-light">${t("Frosted Light")}</option>
+                  <option value="dark-green">${t("Dark Green")}</option>
                 </select>
-                <span id="proton-accent-custom-row" style="display: ${
-                  settings.accentColor === "custom" ? "inline-flex" : "none"
-                }; align-items: center; gap: 8px; flex: 0 0 auto;">
-                  <input type="color" id="proton-accent-custom-color" value="${
-                    settings.accentCustom
-                  }" title="${t(
-                    "Custom Color",
-                  )}" class="proton-accent-color-input" style="width: 40px; height: 34px; cursor: pointer; border-radius: var(--proton-radius-sm);">
-                  <input type="text" id="proton-accent-custom-hex" value="${
-                    settings.accentCustom
-                  }" maxlength="7" spellcheck="false" autocomplete="off" placeholder="#5e9eff" style="width: 90px; flex: 0 0 auto; font-family: monospace; text-transform: lowercase;">
-                </span>
               </div>
-              <div class="cbi-value-description">${t(
-                "Choose theme accent color",
-              )}</div>
             </div>
-          </div>
-
-          <div class="cbi-value">
-            <label class="cbi-value-title" for="proton-radius-select">${t(
-              "Border Radius",
-            )}</label>
-            <div class="cbi-value-field">
-              <select id="proton-radius-select" class="cbi-input-select">
-                  <option value="sharp" ${
-                    settings.borderRadius === "sharp" ? "selected" : ""
-                  }>${t("Sharp")}</option>
-                  <option value="default" ${
-                    settings.borderRadius === "default" ? "selected" : ""
-                  }>${t("Rounded")} (${t("Default")})</option>
-                  <option value="extra" ${
-                    settings.borderRadius === "extra" ? "selected" : ""
-                  }>${t("Extra Rounded")}</option>
+            <div class="cbi-value">
+              <label class="cbi-value-title" for="proton-mode-select">${t(
+                "Theme Mode",
+              )}</label>
+              <div class="cbi-value-field">
+                <select id="proton-mode-select" class="cbi-input-select">
+                  <option value="auto" ${
+                    settings.themeMode === "auto" ? "selected" : ""
+                  }>${t("Auto")} (${t("System")})</option>
+                  <option value="dark" ${
+                    settings.themeMode === "dark" ? "selected" : ""
+                  }>${t("Dark")}</option>
+                  <option value="light" ${
+                    settings.themeMode === "light" ? "selected" : ""
+                  }>${t("Light")}</option>
                 </select>
-              <div class="cbi-value-description">${t(
-                "Corner rounding style",
-              )}</div>
-            </div>
-          </div>
-
-          <div class="cbi-value">
-            <label class="cbi-value-title" for="proton-tab-outline-check">${t(
-              "Tab outlines",
-            )}</label>
-            <div class="cbi-value-field">
-              <div class="cbi-checkbox">
-                <input id="proton-tab-outline-check" type="checkbox" ${
-                  settings.tabOutline ? "checked" : ""
-                }>
-                <label for="proton-tab-outline-check"></label>
               </div>
-              <div class="cbi-value-description">${t(
-                "Outline inactive tabs on LuCI pages",
-              )}</div>
             </div>
-          </div>
-
-          <div class="cbi-value">
-            <label class="cbi-value-title" for="proton-tab-style-select">${t(
-              "Tab Style",
-            )}</label>
-            <div class="cbi-value-field">
-              <select id="proton-tab-style-select" class="cbi-input-select">
-                <option value="modern" ${
-                  settings.tabsStyle === "modern" ? "selected" : ""
-                }>${t("Modern tabs")}</option>
-                <option value="classic" ${
-                  settings.tabsStyle === "classic" ? "selected" : ""
-                }>${t("Classic LuCI tabs")}</option>
-                <option value="proton" ${
-                  settings.tabsStyle === "proton" ? "selected" : ""
-                }>${t("Old Proton tabs")}</option>
-              </select>
-              <div class="cbi-value-description">${t(
-                "Choose the appearance of LuCI page tabs. Navigation and page addresses stay unchanged.",
-              )}</div>
-            </div>
-          </div>
-
-          <div class="cbi-value">
-            <label class="cbi-value-title" for="proton-background-pattern-select">${t(
-              "Background Pattern",
-            )}</label>
-            <div class="cbi-value-field">
-              <select id="proton-background-pattern-select" class="cbi-input-select">
-                <option value="none" ${
-                  settings.backgroundPattern === "none" ? "selected" : ""
-                }>${t("None")}</option>
-                <option value="grid" ${
-                  settings.backgroundPattern === "grid" ? "selected" : ""
-                }>${t("Grid")}</option>
-                <option value="dots" ${
-                  settings.backgroundPattern === "dots" ? "selected" : ""
-                }>${t("Dots")}</option>
-                <option value="stars" ${
-                  settings.backgroundPattern === "stars" ? "selected" : ""
-                }>${t("Stars")}</option>
-              </select>
-              <div class="cbi-value-description">${t(
-                "Background texture behind the interface",
-              )}</div>
-            </div>
-          </div>
-
-          <div class="cbi-value">
-            <label class="cbi-value-title" for="proton-animations-check">${t(
-              "Animations",
-            )}</label>
-            <div class="cbi-value-field">
-              <div class="cbi-checkbox">
-                <input id="proton-animations-check" type="checkbox" ${
-                  settings.animations ? "checked" : ""
-                }>
-                <label for="proton-animations-check"></label>
+            <div class="cbi-value">
+              <label class="cbi-value-title" for="proton-accent-select">${t(
+                "Accent Color",
+              )}</label>
+              <div class="cbi-value-field">
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                  <select id="proton-accent-select" class="cbi-input-select" style="flex: 1 1 148px; min-width: 0;">
+                    <option value="default" ${
+                      settings.accentColor === "default" ? "selected" : ""
+                    }>${t("Neutral")}</option>
+                    <option value="blue" ${
+                      settings.accentColor === "blue" ? "selected" : ""
+                    }>${t("Blue")} (${t("Default")})</option>
+                    <option value="purple" ${
+                      settings.accentColor === "purple" ? "selected" : ""
+                    }>${t("Purple")}</option>
+                    <option value="green" ${
+                      settings.accentColor === "green" ? "selected" : ""
+                    }>${t("Green")}</option>
+                    <option value="orange" ${
+                      settings.accentColor === "orange" ? "selected" : ""
+                    }>${t("Orange")}</option>
+                    <option value="red" ${
+                      settings.accentColor === "red" ? "selected" : ""
+                    }>${t("Red")}</option>
+                    <option value="custom" ${
+                      settings.accentColor === "custom" ? "selected" : ""
+                    }>${t("Custom")}</option>
+                  </select>
+                  <span id="proton-accent-custom-row" style="display: ${
+                    settings.accentColor === "custom" ? "inline-flex" : "none"
+                  }; align-items: center; gap: 8px; flex: 0 0 auto;">
+                    <input type="color" id="proton-accent-custom-color" value="${
+                      settings.accentCustom
+                    }" title="${t(
+                      "Custom Color",
+                    )}" class="proton-accent-color-input" style="width: 40px; height: 34px; cursor: pointer; border-radius: var(--proton-radius-sm);">
+                    <input type="text" id="proton-accent-custom-hex" value="${
+                      settings.accentCustom
+                    }" maxlength="7" spellcheck="false" autocomplete="off" placeholder="#5e9eff" style="width: 90px; flex: 0 0 auto; font-family: monospace; text-transform: lowercase;">
+                  </span>
+                </div>
               </div>
-              <div class="cbi-value-description">${t(
-                "Enable smooth transitions and effects",
-              )}</div>
             </div>
-          </div>
-
-          <div class="cbi-value">
-            <label class="cbi-value-title" for="proton-transparency-check">${t(
-              "Transparency",
-            )}</label>
-            <div class="cbi-value-field">
-              <div class="cbi-checkbox">
-                <input id="proton-transparency-check" type="checkbox" ${
-                  settings.transparency ? "checked" : ""
-                }>
-                <label for="proton-transparency-check"></label>
+            <div class="cbi-value">
+              <label class="cbi-value-title" for="proton-radius-select">${t(
+                "Border Radius",
+              )}</label>
+              <div class="cbi-value-field">
+                <select id="proton-radius-select" class="cbi-input-select">
+                    <option value="sharp" ${
+                      settings.borderRadius === "sharp" ? "selected" : ""
+                    }>${t("Sharp")}</option>
+                    <option value="default" ${
+                      settings.borderRadius === "default" ? "selected" : ""
+                    }>${t("Rounded")} (${t("Default")})</option>
+                    <option value="extra" ${
+                      settings.borderRadius === "extra" ? "selected" : ""
+                    }>${t("Extra Rounded")}</option>
+                  </select>
               </div>
-              <div class="cbi-value-description">${t(
-                "Enable blur and transparency effects",
-              )}</div>
             </div>
-          </div>
-
-          <div class="cbi-value">
-            <label class="cbi-value-title" for="proton-blur-range">${t(
-              "Blur Strength",
-            )}</label>
-            <div class="cbi-value-field">
-              <div class="proton-range-row">
-                <input id="proton-blur-range" class="proton-range-slider" type="range" min="0" max="24" step="1" value="${
-                  settings.blurStrength
-                }">
-                <span id="proton-blur-value" class="proton-range-value">${
-                  settings.blurStrength
-                }px</span>
+            <div class="cbi-value">
+              <label class="cbi-value-title" for="proton-background-pattern-select">${t(
+                "Background Pattern",
+              )}</label>
+              <div class="cbi-value-field">
+                <select id="proton-background-pattern-select" class="cbi-input-select">
+                  <option value="none" ${
+                    settings.backgroundPattern === "none" ? "selected" : ""
+                  }>${t("None")}</option>
+                  <option value="grid" ${
+                    settings.backgroundPattern === "grid" ? "selected" : ""
+                  }>${t("Grid")}</option>
+                  <option value="dots" ${
+                    settings.backgroundPattern === "dots" ? "selected" : ""
+                  }>${t("Dots")}</option>
+                  <option value="stars" ${
+                    settings.backgroundPattern === "stars" ? "selected" : ""
+                  }>${t("Stars")}</option>
+                </select>
               </div>
-              <div class="cbi-value-description">${t(
-                "Adjust backdrop blur intensity for translucent panels and modals (0–24 px).",
-              )}</div>
             </div>
-          </div>
-
-          <div class="cbi-value">
-            <label class="cbi-value-title" for="proton-density-select">${t(
-              "UI Density",
-            )}</label>
-            <div class="cbi-value-field">
-              <select id="proton-density-select" class="cbi-input-select">
-                <option value="comfortable" ${
-                  settings.density === "comfortable" ? "selected" : ""
-                }>${t("Comfortable")}</option>
-                <option value="compact" ${
-                  settings.density === "compact" ? "selected" : ""
-                }>${t("Compact")}</option>
-              </select>
-              <div class="cbi-value-description">${t(
-                "Control spacing inside tables, cards, and form rows.",
-              )}</div>
-            </div>
-          </div>
-
-          <div class="cbi-value">
-            <label class="cbi-value-title" for="proton-custom-css-input">${t(
-              "Custom CSS",
-            )}</label>
-            <div class="cbi-value-field">
-              <textarea id="proton-custom-css-input" class="cbi-input-textarea proton-custom-css-input" rows="4" maxlength="16384" placeholder="/* Optional custom CSS rules */">${escHtml(
-                settings.customCss,
-              )}</textarea>
-              <div style="margin-top: 8px; display: flex; gap: 8px; align-items: center;">
-                <button type="button" id="proton-custom-css-apply" class="btn cbi-button cbi-button-apply">${t(
-                  "Apply CSS",
-                )}</button>
-                <button type="button" id="proton-custom-css-clear" class="btn cbi-button">${t(
-                  "Clear",
-                )}</button>
+            <div class="cbi-value">
+              <label class="cbi-value-title" for="proton-density-select">${t(
+                "UI Density",
+              )}</label>
+              <div class="cbi-value-field">
+                <select id="proton-density-select" class="cbi-input-select">
+                  <option value="comfortable" ${
+                    settings.density === "comfortable" ? "selected" : ""
+                  }>${t("Comfortable")}</option>
+                  <option value="compact" ${
+                    settings.density === "compact" ? "selected" : ""
+                  }>${t("Compact")}</option>
+                </select>
               </div>
-              <div class="cbi-value-description">${t(
-                "Optional CSS overrides stored in router configuration and included in backups.",
-              )}</div>
             </div>
           </div>
+
+          <details class="proton-settings-fold">
+            <summary>${icon("tabs")}${t("Tabs and effects")}</summary>
+            <div class="cbi-value">
+              <label class="cbi-value-title" for="proton-tab-style-select">${t(
+                "Tab Style",
+              )}</label>
+              <div class="cbi-value-field">
+                <select id="proton-tab-style-select" class="cbi-input-select">
+                  <option value="modern" ${
+                    settings.tabsStyle === "modern" ? "selected" : ""
+                  }>${t("Modern tabs")}</option>
+                  <option value="classic" ${
+                    settings.tabsStyle === "classic" ? "selected" : ""
+                  }>${t("Classic LuCI tabs")}</option>
+                  <option value="proton" ${
+                    settings.tabsStyle === "proton" ? "selected" : ""
+                  }>${t("Old Proton tabs")}</option>
+                </select>
+                <div class="cbi-value-description">${t(
+                  "Choose the appearance of LuCI page tabs. Navigation and page addresses stay unchanged.",
+                )}</div>
+              </div>
+            </div>
+            <div class="cbi-value">
+              <label class="cbi-value-title" for="proton-tab-outline-check">${t(
+                "Tab outlines",
+              )}</label>
+              <div class="cbi-value-field">
+                <div class="cbi-checkbox">
+                  <input id="proton-tab-outline-check" type="checkbox" ${
+                    settings.tabOutline ? "checked" : ""
+                  }>
+                  <label for="proton-tab-outline-check"></label>
+                </div>
+                <div class="cbi-value-description">${t(
+                  "Outline inactive tabs on LuCI pages",
+                )}</div>
+              </div>
+            </div>
+            <div class="cbi-value">
+              <label class="cbi-value-title" for="proton-animations-check">${t(
+                "Animations",
+              )}</label>
+              <div class="cbi-value-field">
+                <div class="cbi-checkbox">
+                  <input id="proton-animations-check" type="checkbox" ${
+                    settings.animations ? "checked" : ""
+                  }>
+                  <label for="proton-animations-check"></label>
+                </div>
+                <div class="cbi-value-description">${t(
+                  "Enable smooth transitions and effects",
+                )}</div>
+              </div>
+            </div>
+            <div class="cbi-value">
+              <label class="cbi-value-title" for="proton-transparency-check">${t(
+                "Transparency",
+              )}</label>
+              <div class="cbi-value-field">
+                <div class="cbi-checkbox">
+                  <input id="proton-transparency-check" type="checkbox" ${
+                    settings.transparency ? "checked" : ""
+                  }>
+                  <label for="proton-transparency-check"></label>
+                </div>
+                <div class="cbi-value-description">${t(
+                  "Enable blur and transparency effects",
+                )}</div>
+              </div>
+            </div>
+            <div class="cbi-value">
+              <label class="cbi-value-title" for="proton-blur-range">${t(
+                "Blur Strength",
+              )}</label>
+              <div class="cbi-value-field">
+                <div class="proton-range-row">
+                  <input id="proton-blur-range" class="proton-range-slider" type="range" min="0" max="24" step="1" value="${
+                    settings.blurStrength
+                  }">
+                  <span id="proton-blur-value" class="proton-range-value">${
+                    settings.blurStrength
+                  }px</span>
+                </div>
+              </div>
+            </div>
+          </details>
+
+          <details class="proton-settings-fold" id="proton-login-panel">
+            <summary>${icon("login")}${t("Login page")}</summary>
+          </details>
+
+          <details class="proton-settings-fold">
+            <summary>${icon("css")}${t("Custom CSS")}</summary>
+            <div class="cbi-value">
+              <div class="cbi-value-field">
+                <textarea id="proton-custom-css-input" aria-label="${t('Custom CSS')}" class="cbi-input-textarea proton-custom-css-input" rows="4" maxlength="16384" placeholder="/* Optional custom CSS rules */">${escHtml(
+                  settings.customCss,
+                )}</textarea>
+                <div style="margin-top: 8px; display: flex; gap: 8px; align-items: center;">
+                  <button type="button" id="proton-custom-css-apply" class="btn cbi-button cbi-button-apply">${t(
+                    "Apply CSS",
+                  )}</button>
+                  <button type="button" id="proton-custom-css-clear" class="btn cbi-button">${t(
+                    "Clear",
+                  )}</button>
+                </div>
+                <div class="cbi-value-description">${t(
+                  "Optional CSS overrides stored in router configuration and included in backups.",
+                )}</div>
+              </div>
+            </div>
+          </details>
 
           </div>
 
           <div class="proton-tab-content" id="tab-layout" role="tabpanel">
 
           <div class="cbi-value" id="proton-pattern-size-row" style="display: ${settings.backgroundPattern !== "none" ? "flex" : "none"};">
-            <label class="cbi-value-title" for="proton-pattern-scale-range">${t(
-              "Pattern size",
-            )} <span id="proton-pattern-scale-value">${settings.patternScale}%</span></label>
+            <div class="proton-setting-copy">
+              <label class="cbi-value-title" for="proton-pattern-scale-range">${t(
+                "Pattern size",
+              )} <span id="proton-pattern-scale-value">${settings.patternScale}%</span></label>
+              <div class="cbi-value-description">${t(
+                "Size of the background pattern",
+              )} (50% - 200%)</div>
+            </div>
             <div class="cbi-value-field">
-              <div style="display: flex; align-items: center; gap: 12px;">
+              <div class="proton-scale-controls">
                 <button type="button" id="proton-pattern-scale-minus" class="cbi-button" style="padding: 0.4rem 0.8rem; min-width: auto;">−</button>
                 <input type="range" id="proton-pattern-scale-range" min="50" max="200" step="10" value="${
                   settings.patternScale
@@ -410,18 +408,20 @@ return baseclass.extend({
                   "Reset",
                 )}</button>
               </div>
-              <div class="cbi-value-description">${t(
-                "Size of the background pattern",
-              )} (50% - 200%)</div>
             </div>
           </div>
 
           <div class="cbi-value">
-            <label class="cbi-value-title" for="proton-zoom-range">${t(
-              "Zoom",
-            )} <span id="proton-zoom-value">${settings.zoom}%</span></label>
+            <div class="proton-setting-copy">
+              <label class="cbi-value-title" for="proton-zoom-range">${t(
+                "Zoom",
+              )} <span id="proton-zoom-value">${settings.zoom}%</span></label>
+              <div class="cbi-value-description">${t(
+                "Interface scale",
+              )} (75% - 150%)</div>
+            </div>
             <div class="cbi-value-field">
-              <div style="display: flex; align-items: center; gap: 12px;">
+              <div class="proton-scale-controls">
                 <button type="button" id="proton-zoom-minus" class="cbi-button" style="padding: 0.4rem 0.8rem; min-width: auto;">−</button>
                 <input type="range" id="proton-zoom-range" min="75" max="150" step="5" value="${
                   settings.zoom
@@ -431,24 +431,26 @@ return baseclass.extend({
                   "Reset",
                 )}</button>
               </div>
-              <div class="cbi-value-description">${t(
-                "Interface scale",
-              )} (75% - 150%)</div>
             </div>
           </div>
 
           <div class="cbi-value">
-            <label class="cbi-value-title" for="proton-page-width-check">${t(
-              "Page Width",
-            )} <span id="proton-page-width-value">${
-              settings.pageWidth >= 100
-                ? "100% (" + t("Full width") + ")"
-                : settings.pageWidth > 0
-                  ? settings.pageWidth + "%"
-                  : ""
-            }</span></label>
+            <div class="proton-setting-copy">
+              <label class="cbi-value-title" for="proton-page-width-check">${t(
+                "Page Width",
+              )} <span id="proton-page-width-value">${
+                settings.pageWidth >= 100
+                  ? "100% (" + t("Full width") + ")"
+                  : settings.pageWidth > 0
+                    ? settings.pageWidth + "%"
+                    : ""
+              }</span></label>
+              <div class="cbi-value-description">${t(
+                "Content area width",
+              )} (50% - 100%)</div>
+            </div>
             <div class="cbi-value-field">
-              <div class="cbi-checkbox" style="margin-bottom: 8px;">
+              <div class="cbi-checkbox">
                 <input id="proton-page-width-check" type="checkbox" ${
                   settings.pageWidth > 0 ? "checked" : ""
                 }>
@@ -461,16 +463,18 @@ return baseclass.extend({
                 }" style="flex: 1; accent-color: var(--proton-accent);">
                 <button type="button" id="proton-page-width-plus" class="cbi-button" style="padding: 0.4rem 0.8rem; min-width: auto;">+</button>
               </div>
-              <div class="cbi-value-description">${t(
-                "Content area width",
-              )} (50% - 100%)</div>
             </div>
           </div>
 
           <div class="cbi-value">
-            <label class="cbi-value-title" for="proton-menu-mode-select">${t(
-              "Desktop Menu Layout",
-            )}</label>
+            <div class="proton-setting-copy">
+              <label class="cbi-value-title" for="proton-menu-mode-select">${t(
+                "Desktop Menu Layout",
+              )}</label>
+              <div class="cbi-value-description">${t(
+                "Where the main menu is placed on desktop screens. Mobile always uses the slide-out menu.",
+              )}</div>
+            </div>
             <div class="cbi-value-field">
               <select id="proton-menu-mode-select" class="cbi-input-select">
                 <option value="top" ${
@@ -480,16 +484,18 @@ return baseclass.extend({
                   settings.menuMode === "side" ? "selected" : ""
                 }>${t("Side panel")}</option>
               </select>
-              <div class="cbi-value-description">${t(
-                "Where the main menu is placed on desktop screens. Mobile always uses the slide-out menu.",
-              )}</div>
             </div>
           </div>
 
           <div class="cbi-value">
-            <label class="cbi-value-title" for="proton-mobile-bottom-nav-check">${t(
-              "Mobile Bottom Bar",
-            )}</label>
+            <div class="proton-setting-copy">
+              <label class="cbi-value-title" for="proton-mobile-bottom-nav-check">${t(
+                "Mobile Bottom Bar",
+              )}</label>
+              <div class="cbi-value-description">${t(
+                "Show a fixed quick-navigation bar at the bottom of the screen on mobile devices.",
+              )}</div>
+            </div>
             <div class="cbi-value-field">
               <div class="cbi-checkbox">
                 <input id="proton-mobile-bottom-nav-check" type="checkbox" ${
@@ -497,9 +503,6 @@ return baseclass.extend({
                 }>
                 <label for="proton-mobile-bottom-nav-check"></label>
               </div>
-              <div class="cbi-value-description">${t(
-                "Show a fixed quick-navigation bar at the bottom of the screen on mobile devices.",
-              )}</div>
             </div>
           </div>
 
@@ -508,9 +511,14 @@ return baseclass.extend({
           <div class="proton-tab-content" id="tab-features" role="tabpanel">
 
           <div class="cbi-value">
-            <label class="cbi-value-title" for="proton-log-highlight-check">${t(
-              "Log Highlighting",
-            )}</label>
+            <div class="proton-setting-copy">
+              <label class="cbi-value-title" for="proton-log-highlight-check">${t(
+                "Log Highlighting",
+              )}</label>
+              <div class="cbi-value-description">${t(
+                "Custom log viewer with syntax highlighting, line numbers, and toolbar on System Log and Kernel Log pages.",
+              )}</div>
+            </div>
             <div class="cbi-value-field">
               <div class="cbi-checkbox">
                 <input id="proton-log-highlight-check" type="checkbox" ${
@@ -518,16 +526,18 @@ return baseclass.extend({
                 }>
                 <label for="proton-log-highlight-check"></label>
               </div>
-              <div class="cbi-value-description">${t(
-                "Custom log viewer with syntax highlighting, line numbers, and toolbar on System Log and Kernel Log pages.",
-              )}</div>
             </div>
           </div>
 
           <div class="cbi-value">
-            <label class="cbi-value-title" for="proton-custom-font-check">${t(
-              "Custom Font (Inter)",
-            )}</label>
+            <div class="proton-setting-copy">
+              <label class="cbi-value-title" for="proton-custom-font-check">${t(
+                "Custom Font (Inter)",
+              )}</label>
+              <div class="cbi-value-description">${t(
+                "Use the built-in Inter font for consistent typography across all devices. Disable to use the default system font.",
+              )}</div>
+            </div>
             <div class="cbi-value-field">
               <div class="cbi-checkbox">
                 <input id="proton-custom-font-check" type="checkbox" ${
@@ -535,16 +545,18 @@ return baseclass.extend({
                 }>
                 <label for="proton-custom-font-check"></label>
               </div>
-              <div class="cbi-value-description">${t(
-                "Use the built-in Inter font for consistent typography across all devices. Disable to use the default system font.",
-              )}</div>
             </div>
           </div>
 
           <div class="cbi-value">
-            <label class="cbi-value-title" for="proton-client-routing-check">${t(
-              "Client-side navigation (experimental)",
-            )}</label>
+            <div class="proton-setting-copy">
+              <label class="cbi-value-title" for="proton-client-routing-check">${t(
+                "Client-side navigation (experimental)",
+              )}</label>
+              <div class="cbi-value-description">${t(
+                "Navigate between pages without full reloads (SPA). Experimental — disable if you notice issues. A full page reload applies the change.",
+              )}</div>
+            </div>
             <div class="cbi-value-field">
               <div class="cbi-checkbox">
                 <input id="proton-client-routing-check" type="checkbox" ${
@@ -552,9 +564,6 @@ return baseclass.extend({
                 }>
                 <label for="proton-client-routing-check"></label>
               </div>
-              <div class="cbi-value-description">${t(
-                "Navigate between pages without full reloads (SPA). Experimental — disable if you notice issues. A full page reload applies the change.",
-              )}</div>
             </div>
           </div>
 
@@ -563,7 +572,7 @@ return baseclass.extend({
           <div class="proton-tab-content" id="tab-tools" role="tabpanel">
 
           <div class="cbi-value proton-update-setting">
-            <label class="cbi-value-title" for="proton-update-check">${t(
+            <label class="cbi-value-title" for="proton-update-check">${icon("update")}${t(
               "Proton2025 Update",
             )}</label>
             <div class="cbi-value-field">
@@ -589,7 +598,7 @@ return baseclass.extend({
           </div>
 
           <div id="proton-search-index-panel" class="cbi-value proton-search-index-setting proton-search-index-panel">
-            <label class="cbi-value-title" for="proton-search-index-run">${t(
+            <label class="cbi-value-title" for="proton-search-index-run">${icon("search")}${t(
               "Search Page Index",
             )}</label>
             <div class="cbi-value-field">
@@ -617,17 +626,13 @@ return baseclass.extend({
             )}</div>
             <div id="proton-search-index-log-root" class="proton-search-index-log">
               <button type="button" id="proton-search-index-log-toggle" class="proton-search-index-log-toggle" aria-expanded="false" aria-controls="proton-search-index-log-content">
-                <span class="proton-search-index-log-title">${t(
-                  "Activity Log",
-                )}</span>
+                <span class="proton-search-index-log-title">Activity Log</span>
                 <svg class="proton-search-index-log-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg>
               </button>
               <div id="proton-search-index-log-content" class="proton-search-index-log-content" aria-live="polite" hidden>
                 <div id="proton-search-index-log-live" class="proton-search-index-log-live" hidden></div>
                 <div id="proton-search-index-log-list" class="proton-search-index-log-list"></div>
-                <div id="proton-search-index-log-empty" class="proton-search-index-log-empty">${t(
-                  "No activity recorded yet.",
-                )}</div>
+                <div id="proton-search-index-log-empty" class="proton-search-index-log-empty">No activity recorded yet.</div>
               </div>
             </div>
             </div>
@@ -641,7 +646,7 @@ return baseclass.extend({
         <div id="proton-backup-restore" class="proton-backup-section">
           <div class="proton-backup-inner">
             <div class="proton-backup-head">
-              <h4 class="proton-backup-title">${t("Backup & Restore")}</h4>
+              <h4 class="proton-backup-title">${icon("backup")}${t("Backup & Restore")}</h4>
               <div class="cbi-value-description proton-backup-subtitle">${t(
                 "Export your theme settings to a file or import from a previously saved backup.",
               )}</div>
@@ -677,16 +682,35 @@ return baseclass.extend({
 
         this.applyThemeSettings(settings);
 
-        const tabButtons = document.querySelectorAll(".proton-tab-button");
-        const tabContents = document.querySelectorAll(".proton-tab-content");
+        const tabButtons = document.querySelectorAll("#proton-theme-settings .proton-tab-button");
+        const tabContents = document.querySelectorAll("#proton-theme-settings .proton-tab-content");
 
-        tabButtons.forEach((button) => {
+        tabButtons.forEach((button, index) => {
+          button.id = `proton-tab-${button.dataset.tab}`;
+          button.tabIndex = button.classList.contains("active") ? 0 : -1;
+          const panel = document.getElementById(`tab-${button.dataset.tab}`);
+          button.setAttribute("aria-controls", panel.id);
+          panel.setAttribute("aria-labelledby", button.id);
+          button.addEventListener("keydown", (event) => {
+            const count = tabButtons.length;
+            const next = {
+              ArrowLeft: (index + count - 1) % count,
+              ArrowRight: (index + 1) % count,
+              Home: 0,
+              End: count - 1,
+            }[event.key];
+            if (!Number.isInteger(next)) return;
+            event.preventDefault();
+            tabButtons[next].focus();
+            tabButtons[next].click();
+          });
           button.addEventListener("click", () => {
             const tabName = button.dataset.tab;
 
             tabButtons.forEach((btn) => {
               btn.classList.remove("active");
               btn.setAttribute("aria-selected", "false");
+              btn.tabIndex = -1;
             });
             tabContents.forEach((content) =>
               content.classList.remove("active"),
@@ -694,6 +718,7 @@ return baseclass.extend({
 
             button.classList.add("active");
             button.setAttribute("aria-selected", "true");
+            button.tabIndex = 0;
             const activeContent = document.getElementById(`tab-${tabName}`);
             if (activeContent) {
               activeContent.classList.add("active");
@@ -1109,7 +1134,6 @@ return baseclass.extend({
             accent: "blue",
             transparency: "true",
             borderRadius: "default",
-            density: "comfortable",
             blurStrength: "12",
           },
           "dark-minimal": {
@@ -1117,7 +1141,6 @@ return baseclass.extend({
             accent: "default",
             transparency: "false",
             borderRadius: "sharp",
-            density: "compact",
             blurStrength: "0",
           },
           "frosted-light": {
@@ -1125,15 +1148,13 @@ return baseclass.extend({
             accent: "blue",
             transparency: "true",
             borderRadius: "extra",
-            density: "comfortable",
             blurStrength: "18",
           },
-          "compact-pro": {
+          "dark-green": {
             mode: "dark",
             accent: "green",
             transparency: "true",
             borderRadius: "sharp",
-            density: "compact",
             blurStrength: "8",
           },
         };
@@ -1144,14 +1165,12 @@ return baseclass.extend({
           localStorage.setItem("proton-accent-color", p.accent);
           localStorage.setItem("proton-transparency", p.transparency);
           localStorage.setItem("proton-border-radius", p.borderRadius);
-          localStorage.setItem("proton-density", p.density);
           localStorage.setItem("proton-blur-strength", p.blurStrength);
           this.loadAndApplyThemeSettings();
           this.updateThemeModeToggle();
           if (modeSelect) modeSelect.value = p.mode;
           if (accentSelect) accentSelect.value = p.accent;
           if (radiusSelect) radiusSelect.value = p.borderRadius;
-          if (densitySelect) densitySelect.value = p.density;
           if (blurRange) {
             blurRange.value = p.blurStrength;
             if (blurValue) blurValue.textContent = p.blurStrength + "px";

@@ -6,7 +6,7 @@ const path = require("node:path");
 const test = require("node:test");
 const vm = require("node:vm");
 
-test("quick actions index all six commands using the search translator", () => {
+test("quick actions index all five commands using the search translator", () => {
   const source = fs.readFileSync(
     path.join(__dirname, "../htdocs/luci-static/proton2025/js/search-proton2025.js"),
     "utf8",
@@ -21,7 +21,8 @@ test("quick actions index all six commands using the search translator", () => {
     dedupeStrings: (values) => [...new Set(values)],
     refreshDerivedFields() {},
   });
-  assert.equal(new Set(items.map((item) => item.actionId)).size, 6);
+  assert.equal(new Set(items.map((item) => item.actionId)).size, 5);
+  assert.ok(!items.some((item) => item.actionId === "toggle-density"));
   for (const item of items) {
     assert.match(item.text, /^translated /);
     assert.equal(item.semanticCategories[0], "translated Action");

@@ -262,7 +262,7 @@ resolve_asset() {
     fi
 
     ASSET_URL=$(printf "%s" "$response" |
-        grep -o "https://[^\"]*${PKG_NAME}[^\"]*\.${ext}" | head -n1)
+        grep -o "https://github.com/${REPO}/releases/download/[^/\"]*/${PKG_NAME}[-_][0-9][^/\"]*\.${ext}" | head -n1)
 
     if [ -z "$ASSET_URL" ]; then
         tag=""
@@ -328,6 +328,16 @@ install_package() {
     fi
 
     ok "Package installed"
+
+    # Auto is resolved by LuCI after login. Older releases include German.
+    case "$(uci -q get luci.main.lang 2>/dev/null || true)" in
+        de|de-*|de_*)
+            if [ -f /usr/libexec/proton2025-locale ]; then
+                info "Installing the matching German translation..."
+                sh /usr/libexec/proton2025-locale || warn "German unavailable; using English"
+            fi
+            ;;
+    esac
 }
 
 install_dashboard() {

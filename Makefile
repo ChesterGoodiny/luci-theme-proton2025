@@ -33,6 +33,27 @@ endef
 
 include $(TOPDIR)/feeds/luci/luci.mk
 
+# Extend luci.mk's install recipe, preserving its paths and minification.
+define Package/$(PKG_NAME)/install +=
+	rm -f $(1)/www/luci-static/proton2025/i18n/DE-de.js
+	echo '$(PKG_VERSION)-r$(PKG_RELEASE)' > $(1)/www/luci-static/proton2025/i18n/theme.version
+endef
+
+define Package/luci-i18n-proton2025-de
+	SECTION:=luci
+	CATEGORY:=LuCI
+	SUBMENU:=Translations
+	TITLE:=Proton2025 German translation
+	PKGARCH:=all
+	DEPENDS:=+luci-theme-proton2025
+endef
+
+define Package/luci-i18n-proton2025-de/install
+	$(INSTALL_DIR) $(1)/www/luci-static/proton2025/i18n
+	$(INSTALL_DATA) $(CURDIR)/htdocs/luci-static/proton2025/i18n/DE-de.js $(1)/www/luci-static/proton2025/i18n/
+	echo '$(PKG_VERSION)-r$(PKG_RELEASE)' > $(1)/www/luci-static/proton2025/i18n/de.version
+endef
+
 define Package/$(PKG_NAME)/postinst
 #!/bin/sh
 [ -n "$$IPKG_INSTROOT" ] || {
@@ -115,3 +136,4 @@ exit 0
 endef
 
 # call BuildPackage - OpenWrt buildroot signature
+$(eval $(call BuildPackage,luci-i18n-proton2025-de))

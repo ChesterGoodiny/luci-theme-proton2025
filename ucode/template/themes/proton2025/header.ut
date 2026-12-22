@@ -6,6 +6,7 @@
 -#}
 
 {%
+	import { readfile, stat } from 'fs';
 	import { getuid, getspnam } from 'luci.core';
 
 	// `|| {}` ÃÂ½ÃÂ° ÃÂ¾ÃÂ±ÃÂ° ubus-ÃÂ²Ã‘â€¹ÃÂ·ÃÂ¾ÃÂ²ÃÂ°: ÃÂµÃ‘ÂÃÂ»ÃÂ¸ ubus ÃÂ½ÃÂµÃÂ´ÃÂ¾Ã‘ÂÃ‘â€šÃ‘Æ’ÃÂ¿ÃÂµÃÂ½ (rpcd ÃÂ¿ÃÂµÃ‘â‚¬ÃÂµÃÂ·ÃÂ°ÃÂ¿Ã‘Æ’Ã‘ÂÃÂºÃÂ°ÃÂµÃ‘â€šÃ‘ÂÃ‘Â,
@@ -414,6 +415,14 @@ body {
 		zh: 'ZH-zh'
 	};
 	let __localeFile = __localeMap[__rawLang] || __localeMap[__langBase] || 'EN-en';
+	let __needGerman = false;
+	if (__localeFile == 'DE-de') {
+		let dir = '/www/luci-static/proton2025/i18n/';
+		let version = readfile(dir + 'theme.version');
+		__needGerman = !stat(dir + 'DE-de.js') || (version && readfile(dir + 'de.version') != version);
+		if (__needGerman)
+			__localeFile = 'EN-en';
+	}
 -%}
 <script src="{{ media }}/js/translations.js?v={{ __pv }}" defer></script>
 <script src="{{ media }}/i18n/{{ __localeFile }}.js?v={{ __pv }}" defer></script>
@@ -704,7 +713,7 @@ body {
 {% endif %}
 </head>
 {% let __page = length(ctx.path) ? join('-', ctx.path) : join('-', ctx.request_path); %}
-<body class="lang_{{ dispatcher.lang }}" data-page="{{ entityencode(__page, true) }}">
+<body class="lang_{{ dispatcher.lang }}" data-page="{{ entityencode(__page, true) }}"{% if (__needGerman): %} data-proton-missing-locale="de"{% endif %}>
 
 <p class="skiplink">
 <span id="skiplink1"><a href="#navigation">{{ _('Skip to navigation') }}</a></span>

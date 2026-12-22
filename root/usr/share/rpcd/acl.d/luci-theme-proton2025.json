@@ -50,6 +50,7 @@
                     "setSetting",
                     "setSettings",
                     "resetSettings",
+                    "syncGerman",
                     "installUpdate"
                 ],
                 "luci.proton-search-cache": [

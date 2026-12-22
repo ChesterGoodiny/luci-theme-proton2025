@@ -1,0 +1,37 @@
+#!/bin/sh
+# Invoked by the authenticated settings RPC. No paths or URLs from the client.
+set -eu
+dir=/www/luci-static/proton2025/i18n
+[ -s "$dir/theme.version" ] || exit 0
+if [ -s "$dir/DE-de.js" ] && [ -s "$dir/de.version" ] &&
+    [ "$(cat "$dir/theme.version")" = "$(cat "$dir/de.version")" ]; then
+    exit 0
+fi
+version=$(cat "$dir/theme.version")
+echo "$version" | grep -Eq '^[0-9]+(\.[0-9]+)+([-~_]rc[0-9]+)?-r[0-9]+$' || exit 1
+# SDK versions use ~rc (opkg) and _rc (apk), GitHub tags use -rc.
+tag="v$(printf '%s' "${version%-r*}" | sed 's/[~_]rc/-rc/')"
+repo=ChesterGoodiny/luci-theme-proton2025
+pkg=luci-i18n-proton2025-de
+umask 077
+tmp=$(mktemp -d /tmp/proton-locale.XXXXXX)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+wget -qO release --timeout=10 "https://api.github.com/repos/$repo/releases/tags/$tag"
+if command -v apk >/dev/null 2>&1; then
+    file="$pkg-$version.apk"
+else
+    file="${pkg}_${version}_all.ipk"
+    if ! jsonfilter -i release -e '@.assets[*].name' | grep -Fxq "$file"; then
+        file="${pkg}_${version%-r*}-${version##*-r}_all.ipk"
+    fi
+fi
+digest=$(jsonfilter -i release -e "@.assets[@.name='$file'].digest")
+echo "$digest" | grep -Eq '^sha256:[0-9a-f]{64}$' || exit 1
+wget -qO "$file" --timeout=30 "https://github.com/$repo/releases/download/$tag/$file"
+[ "$(sha256sum "$file" | cut -d' ' -f1)" = "${digest#sha256:}" ] || exit 1
+[ "$(cat "$dir/theme.version")" = "$version" ] || exit 1
+case "$file" in
+    *.apk) apk add --allow-untrusted "$tmp/$file" ;;
+    *.ipk) opkg install "$tmp/$file" ;;
+esac

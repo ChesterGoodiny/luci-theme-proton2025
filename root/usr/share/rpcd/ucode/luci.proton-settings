@@ -268,7 +268,7 @@ function detectPackageManager() {
 
 function getInstalledThemeVersion(packageManager) {
         if (packageManager == 'apk') {
-                return runCommand("apk info -v 2>/dev/null | sed -n 's/^" + THEME_PACKAGE + "-\\([0-9][0-9.]*\\)-r[0-9].*/\\1/p' | head -n1");
+                return runCommand("apk info -v 2>/dev/null | sed -n 's/^" + THEME_PACKAGE + "-\\([0-9][0-9._~rc-]*\\)-r[0-9].*/\\1/p' | head -n1");
         }
 
         if (packageManager == 'opkg') {
@@ -348,12 +348,14 @@ function normalizeVersion(version) {
         // the last part became NaN and no update was ever found on ipk systems.
         str = replace(str, /-r?[0-9]+$/, '');
 
-        return str;
+        return replace(str, /[~_]rc/, '-rc');
 }
 
 function compareVersions(currentVersion, latestVersion) {
-        const current = split(normalizeVersion(currentVersion), '.');
-        const latest = split(normalizeVersion(latestVersion), '.');
+        const currentParts = split(normalizeVersion(currentVersion), '-rc');
+        const latestParts = split(normalizeVersion(latestVersion), '-rc');
+        const current = split(currentParts[0], '.');
+        const latest = split(latestParts[0], '.');
 
         // All parts count: 1.4.4.1 is newer than 1.4.4.
         const parts = max(length(current), length(latest));
@@ -371,7 +373,10 @@ function compareVersions(currentVersion, latestVersion) {
                 }
         }
 
-        return 0;
+        // With identical numeric versions, stable follows every release candidate.
+        if (length(currentParts) != length(latestParts))
+                return length(currentParts) > 1 ? 1 : -1;
+        return +(latestParts[1] ?? 0) - +(currentParts[1] ?? 0);
 }
 
 function getVersion() {
@@ -629,6 +634,13 @@ const methods = {
         checkUpdate: {
                 call: function() {
                         return checkUpdate();
+                }
+        },
+        syncGerman: {
+                call: function() {
+                        // Run outside rpcd so a slow GitHub connection cannot stall LuCI.
+                        runCommand("flock -n /tmp/proton2025-locale.lock sh /usr/libexec/proton2025-locale </dev/null >/dev/null 2>&1 &");
+                        return { queued: true };
                 }
         },
         installUpdate: {

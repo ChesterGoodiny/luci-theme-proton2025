@@ -70,6 +70,19 @@ package by hand, take the exact file name from the
 [Releases page](https://github.com/ChesterGoodiny/luci-theme-proton2025/releases) —
 `.apk` if `command -v apk` prints a path, `.ipk` otherwise.
 
+### German translation
+
+English and all other languages except German remain in the theme. With German
+selected in LuCI, the installer also fetches `luci-i18n-proton2025-de` from the
+same release. After a manual install, a theme update or a language change, the
+first authenticated German page requests the matching package in the background.
+This also covers **Auto** when LuCI resolves it to German. The account needs
+theme update permissions. Reload after installation to see the translation.
+
+The router needs access to GitHub. If the matching download or its SHA-256
+digest is unavailable, the theme uses English. For offline installation, install
+the theme first, then the German package of the same version and format.
+
 ## Updating
 
 Re-run the install command, or let the theme update itself from **System →

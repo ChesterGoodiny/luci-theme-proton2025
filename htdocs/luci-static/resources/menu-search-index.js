@@ -19,6 +19,31 @@ var SEARCH_INDEX_ACTIVITY_DETAILS_LIMIT = 32;
 var SEARCH_INDEX_PANEL_HASH = "#proton-search-index-panel";
 var SEARCH_INDEX_PANEL_FOCUS_EVENT = "proton-focus-search-index-panel";
 
+// Older versions stored fully rendered messages, including the language
+// active at indexing time. Leave page names, error payloads and storage intact.
+function englishActivityText(text) {
+  if (!/[А-Яа-я]/.test(text)) return text;
+  return text
+    .replace("Индексация запущена.", "Index run started.")
+    .replace("Индексация отменена.", "Index run canceled.")
+    .replace("Индексация завершена.", "Index run completed.")
+    .replace("Индексация завершена с предупреждениями.", "Index run completed with warnings.")
+    .replace("Индексация завершилась ошибкой.", "Index run failed.")
+    .replace("Индексация прервалась до завершения.", "Index run failed before completion.")
+    .replace("Кэш индекса очищен.", "Cached index cleared.")
+    .replace("Маршрутов в очереди", "Routes queued")
+    .replace("Индексировано маршрутов", "Indexed routes")
+    .replace("Записей в кэше", "Cached entries")
+    .replace("Ошибки маршрутов", "Route errors")
+    .replace("Ошибки записи кэша", "Cache write errors")
+    .replace("Проблемы индексации", "Index issues")
+    .replace("Проиндексированные страницы", "Indexed pages")
+    .replace("Подробности ошибки", "Error details")
+    .replace("Подробности", "Details")
+    .replace(/(\d+) мин(?= |,|$)/g, "$1 min")
+    .replace(/(\d+) с(?= |,|$)/g, "$1 s");
+}
+
 return baseclass.extend({
   protonMixin: {
     revealSearchIndexPanel(panel) {
@@ -273,15 +298,14 @@ return baseclass.extend({
       const routeErrorCount = Number(status.routeErrorCount) || 0;
       const persistenceErrorCount = Number(status.persistenceErrorCount) || 0;
       const totalErrorCount = Number(status.errorCount) || 0;
-      const t = this.translateThemeText.bind(this);
       const details = [];
 
       if (options?.includeRouteErrors && routeErrorCount > 0) {
-        details.push(`${t("Route errors")}: ${routeErrorCount}`);
+        details.push(`Route errors: ${routeErrorCount}`);
       }
 
       if (options?.includePersistenceErrors && persistenceErrorCount > 0) {
-        details.push(`${t("Cache write errors")}: ${persistenceErrorCount}`);
+        details.push(`Cache write errors: ${persistenceErrorCount}`);
       }
 
       if (
@@ -289,7 +313,7 @@ return baseclass.extend({
         options?.includeGenericErrors &&
         totalErrorCount > 0
       ) {
-        details.push(`${t("Index issues")}: ${totalErrorCount}`);
+        details.push(`Index issues: ${totalErrorCount}`);
       }
 
       return details.join(", ");
@@ -302,17 +326,16 @@ return baseclass.extend({
       const cachedEntryCount = Number(state?.cachedEntryCount) || 0;
       const cacheBytes = Number(state?.cacheBytes) || 0;
       const durationMs = Number(options?.durationMs) || 0;
-      const t = this.translateThemeText.bind(this);
       const details = [];
 
       if (routeCount > 0) {
         details.push(
-          `${t("Indexed routes")}: ${indexedRouteCount}/${routeCount}`,
+          `Indexed routes: ${indexedRouteCount}/${routeCount}`,
         );
       }
 
       if (cachedEntryCount > 0) {
-        details.push(`${t("Cached entries")}: ${cachedEntryCount}`);
+        details.push(`Cached entries: ${cachedEntryCount}`);
       }
 
       if (cacheBytes > 0) {
@@ -320,7 +343,7 @@ return baseclass.extend({
       }
 
       if (durationMs > 0) {
-        details.push(this.formatSearchIndexDuration(durationMs));
+        details.push(this.formatSearchIndexDuration(durationMs, true));
       }
 
       const issueSummary = this.buildSearchIndexIssueSummary(state, {
@@ -372,7 +395,7 @@ return baseclass.extend({
 
     recordSearchIndexCleared() {
       this.appendSearchIndexActivityEntry(
-        this.translateThemeText("Cached index cleared."),
+        "Cached index cleared.",
         "muted",
         `clear:${Date.now()}`,
       );
@@ -416,26 +439,25 @@ return baseclass.extend({
       const indexedRouteCount = Number(status.indexedRouteCount) || 0;
       const cachedEntryCount = Number(state?.cachedEntryCount) || 0;
       const routeErrorCount = Number(status.routeErrorCount) || 0;
-      const t = this.translateThemeText.bind(this);
       const details = [];
 
       if (routeCount > 0) {
         details.push(
-          `${t("Indexed routes")}: ${indexedRouteCount}/${routeCount}`,
+          `Indexed routes: ${indexedRouteCount}/${routeCount}`,
         );
       } else {
-        details.push(t("Preparing route list"));
+        details.push("Preparing route list");
       }
 
       if (cachedEntryCount > 0) {
-        details.push(`${t("Cached entries")}: ${cachedEntryCount}`);
+        details.push(`Cached entries: ${cachedEntryCount}`);
       }
 
       if (routeErrorCount > 0) {
-        details.push(`${t("Route errors")}: ${routeErrorCount}`);
+        details.push(`Route errors: ${routeErrorCount}`);
       }
 
-      return `${t("Running now")}: ${details.join(" · ")}.`;
+      return `Running now: ${details.join(" · ")}.`;
     },
 
     buildSearchIndexActivityEntriesKey(entries) {
@@ -489,39 +511,27 @@ return baseclass.extend({
         );
 
         const contentNode = document.createElement("div");
-        contentNode.className = "proton-search-index-log-entry-body";
-
-        const messageNode = document.createElement("div");
-        messageNode.className = "proton-search-index-log-message";
-        messageNode.textContent = entry.message;
-
-        contentNode.appendChild(messageNode);
+        contentNode.textContent = englishActivityText(entry.message);
 
         const entryDetails = this.normalizeSearchIndexActivityDetails(
           entry.details,
         );
         if (entryDetails.length) {
           const detailsNode = document.createElement("details");
-          detailsNode.className = "proton-search-index-log-entry-details";
 
           const summaryNode = document.createElement("summary");
-          summaryNode.className =
-            "proton-search-index-log-entry-details-toggle";
           const detailsLabel =
-            this.normalizeSearchIndexActivityDetailsLabel(entry.detailsLabel) ||
-            this.translateThemeText("Details");
+            englishActivityText(this.normalizeSearchIndexActivityDetailsLabel(entry.detailsLabel)) ||
+            "Details";
           summaryNode.textContent =
             entryDetails.length > 1
               ? `${detailsLabel} (${entryDetails.length})`
               : detailsLabel;
 
           const detailsListNode = document.createElement("ul");
-          detailsListNode.className =
-            "proton-search-index-log-entry-details-list";
 
           entryDetails.forEach((detail) => {
             const detailNode = document.createElement("li");
-            detailNode.className = "proton-search-index-log-entry-detail";
             detailNode.textContent = detail;
             detailsListNode.appendChild(detailNode);
           });
@@ -543,14 +553,13 @@ return baseclass.extend({
       const previousStatus = previousState?.status || {};
       const status = currentState?.status || {};
       const forceError = options?.forceError === true;
-      const t = this.translateThemeText.bind(this);
 
       if (status.inProgress && !previousStatus.inProgress) {
         const routeCount = Number(status.routeCount) || 0;
         const message =
           routeCount > 0
-            ? `${t("Index run started.")} ${t("Routes queued")}: ${routeCount}`
-            : t("Index run started.");
+            ? `Index run started. Routes queued: ${routeCount}`
+            : "Index run started.";
 
         this.appendSearchIndexActivityEntry(
           message,
@@ -572,8 +581,8 @@ return baseclass.extend({
         const indexedRouteCount = Number(status.indexedRouteCount) || 0;
         const message =
           routeCount > 0
-            ? `${t("Index run canceled.")} ${t("Indexed routes")}: ${indexedRouteCount}/${routeCount}`
-            : t("Index run canceled.");
+            ? `Index run canceled. Indexed routes: ${indexedRouteCount}/${routeCount}`
+            : "Index run canceled.";
 
         this.appendSearchIndexActivityEntry(
           message,
@@ -598,17 +607,17 @@ return baseclass.extend({
           includeGenericErrors: true,
         });
         const message = summary
-          ? `${t("Index run failed.")} ${summary}`
+          ? `Index run failed. ${summary}`
           : issueSummary
-            ? `${t("Index run failed.")} ${issueSummary}`
-            : t("Index run failed before completion.");
+            ? `Index run failed. ${issueSummary}`
+            : "Index run failed before completion.";
 
         this.appendSearchIndexActivityEntry(
           message,
           "error",
           `fail:${Number(status.lastIndexedAt) || 0}:${errorCount}:${Number(currentState?.cachedEntryCount) || 0}:${errorDetails.join("||")}`,
           errorDetails,
-          errorDetails.length ? t("Error details") : "",
+          errorDetails.length ? "Error details" : "",
         );
         return;
       }
@@ -627,11 +636,11 @@ return baseclass.extend({
       const message =
         errorCount > 0
           ? summary
-            ? `${t("Index run completed with warnings.")} ${summary}`
-            : t("Index run completed with warnings.")
+            ? `Index run completed with warnings. ${summary}`
+            : "Index run completed with warnings."
           : summary
-            ? `${t("Index run completed.")} ${summary}`
-            : t("Index run completed.");
+            ? `Index run completed. ${summary}`
+            : "Index run completed.";
 
       this.appendSearchIndexActivityEntry(
         message,
@@ -640,10 +649,10 @@ return baseclass.extend({
         errorCount > 0 ? errorDetails : indexedPageDetails,
         errorCount > 0
           ? errorDetails.length
-            ? t("Error details")
+            ? "Error details"
             : ""
           : indexedPageDetails.length
-            ? t("Indexed pages")
+            ? "Indexed pages"
             : "",
       );
     },
@@ -866,8 +875,8 @@ return baseclass.extend({
       };
     },
 
-    formatSearchIndexDuration(durationMs) {
-      const t = this.translateThemeText.bind(this);
+    formatSearchIndexDuration(durationMs, english = false) {
+      const t = english ? (unit) => unit : this.translateThemeText.bind(this);
       const totalSeconds = Math.max(
         Math.round(Number(durationMs || 0) / 1000),
         0,

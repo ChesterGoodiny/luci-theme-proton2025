@@ -9,8 +9,6 @@ window.ProtonTranslations = {
   Widgets: "Widgets",
   Features: "Funzioni",
   Tools: "Strumenti",
-  "Activity Log": "Registro attività",
-  "No activity recorded yet.": "Nessuna attività registrata.",
   Ready: "Pronto",
   "Click ⚙ to add services": "Fai clic su ⚙ per aggiungere servizi",
   "My Services": "I Miei Servizi",
@@ -131,6 +129,8 @@ window.ProtonTranslations = {
   "Tab outlines": "Contorno schede",
   "Outline inactive tabs on LuCI pages":
     "Contorna le schede inattive nelle pagine LuCI",
+  "Login page": "Pagina di accesso",
+  "Tabs and effects": "Schede ed effetti",
   "Tab Style": "Stile delle schede",
   "Modern tabs": "Schede moderne",
   "Classic LuCI tabs": "Schede classiche LuCI",
@@ -278,23 +278,6 @@ window.ProtonTranslations = {
   "Not indexed yet": "Non ancora indicizzato",
   "Search index updated successfully.":
     "Indice di ricerca aggiornato correttamente.",
-  "Route errors": "Errori di percorso",
-  "Cache write errors": "Errori di scrittura della cache",
-  "Index issues": "Problemi di indicizzazione",
-  "Preparing route list": "Preparazione dell'elenco dei percorsi",
-  "Running now": "In esecuzione",
-  "Routes queued": "Percorsi in coda",
-  Details: "Dettagli",
-  "Error details": "Dettagli dell'errore",
-  "Indexed pages": "Pagine indicizzate",
-  "Cached index cleared.": "Indice in cache cancellato.",
-  "Index run started.": "Indicizzazione avviata.",
-  "Index run canceled.": "Indicizzazione annullata.",
-  "Index run failed.": "Indicizzazione non riuscita.",
-  "Index run failed before completion.":
-    "Indicizzazione non riuscita prima del completamento.",
-  "Index run completed with warnings.": "Indicizzazione completata con avvisi.",
-  "Index run completed.": "Indicizzazione completata.",
   "Search indexing is still running. Stay on this page until it finishes, or cancel indexing first.":
     "L'indicizzazione della ricerca è ancora in corso. Rimani su questa pagina fino al termine o annulla prima l'indicizzazione.",
   "Clear indexed search data? This removes cached search pages on the router until the next indexing run.":

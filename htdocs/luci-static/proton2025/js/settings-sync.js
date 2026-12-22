@@ -251,6 +251,19 @@
     ).catch(() => {});
   }
 
+  function syncMissingLocale() {
+    if (document.body?.dataset.protonMissingLocale !== "de") return;
+    const key = "proton-de-retry";
+    try {
+      if (Number(sessionStorage.getItem(key)) > Date.now()) return;
+      sessionStorage.setItem(key, String(Date.now() + 300000));
+    } catch {
+      // Storage can be disabled. The router also serializes package downloads.
+    }
+    delete document.body.dataset.protonMissingLocale;
+    callSettingsRpc("syncGerman", {}).catch(() => {});
+  }
+
   async function syncFromUci() {
     if (syncInProgress || hasPendingChanges()) return;
     syncInProgress = true;
@@ -263,6 +276,7 @@
         return;
       }
 
+      syncMissingLocale();
       let updated = false;
 
       isSyncingFromUci = true;

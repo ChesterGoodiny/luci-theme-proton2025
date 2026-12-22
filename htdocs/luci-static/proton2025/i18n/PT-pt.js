@@ -9,8 +9,6 @@ window.ProtonTranslations = {
   Widgets: "Widgets",
   Features: "Funcionalidades",
   Tools: "Ferramentas",
-  "Activity Log": "Registro de atividade",
-  "No activity recorded yet.": "Nenhuma atividade registrada ainda.",
   Ready: "Pronto",
   "Click ⚙ to add services": "Clique em ⚙ para adicionar serviços",
   "My Services": "Meus Serviços",
@@ -131,6 +129,8 @@ window.ProtonTranslations = {
   "Tab outlines": "Contorno de abas",
   "Outline inactive tabs on LuCI pages":
     "Contornar abas inativas nas páginas do LuCI",
+  "Login page": "Página de início de sessão",
+  "Tabs and effects": "Separadores e efeitos",
   "Tab Style": "Estilo das abas",
   "Modern tabs": "Abas modernas",
   "Classic LuCI tabs": "Abas clássicas do LuCI",
@@ -276,23 +276,6 @@ window.ProtonTranslations = {
   "Not indexed yet": "Ainda não indexado",
   "Search index updated successfully.":
     "Índice de pesquisa atualizado com sucesso.",
-  "Route errors": "Erros de rotas",
-  "Cache write errors": "Erros de gravação do cache",
-  "Index issues": "Problemas de indexação",
-  "Preparing route list": "Preparando a lista de rotas",
-  "Running now": "Em execução",
-  "Routes queued": "Rotas na fila",
-  Details: "Detalhes",
-  "Error details": "Detalhes do erro",
-  "Indexed pages": "Páginas indexadas",
-  "Cached index cleared.": "Índice em cache limpo.",
-  "Index run started.": "Indexação iniciada.",
-  "Index run canceled.": "Indexação cancelada.",
-  "Index run failed.": "A indexação falhou.",
-  "Index run failed before completion.":
-    "A indexação falhou antes de concluir.",
-  "Index run completed with warnings.": "Indexação concluída com avisos.",
-  "Index run completed.": "Indexação concluída.",
   "Search indexing is still running. Stay on this page until it finishes, or cancel indexing first.":
     "A indexação da pesquisa ainda está em execução. Permaneça nesta página até terminar ou cancele primeiro a indexação.",
   "Clear indexed search data? This removes cached search pages on the router until the next indexing run.":
