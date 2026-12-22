@@ -12,8 +12,8 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-theme-proton2025
 # Дефолт для локальной сборки без тега; в CI перекрывается тегом релиза.
-PROTON_VERSION?=1.4.6
-PROTON_RELEASE?=1
+PROTON_VERSION?=1.5.0~rc1
+PROTON_RELEASE?=2
 
 PKG_VERSION:=$(PROTON_VERSION)
 PKG_RELEASE:=$(PROTON_RELEASE)
@@ -68,6 +68,7 @@ endef
 
 define Package/$(PKG_NAME)/postrm
 #!/bin/sh
+[ "$$PKG_UPGRADE" = "1" ] && exit 0
 [ -n "$$IPKG_INSTROOT" ] || {
 	# Откатываем регистрации темы в /etc/config/luci, чтобы после удаления
 	# она не оставалась активной и в выпадающем списке тем (issue #75).

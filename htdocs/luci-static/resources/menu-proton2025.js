@@ -232,8 +232,13 @@ return baseclass.extend({
       this.loadAndApplyThemeSettings();
       this.updateThemeModeToggle();
       this.updatePageWidthToggle();
+      this.renderMobileBottomNav(this._menuTree, L.env.dispatchpath);
       this._themeSettingsInit = false;
       this.maybeInitThemeSettings();
+    });
+
+    window.addEventListener("proton-bottom-nav-changed", () => {
+      this.renderMobileBottomNav(this._menuTree, L.env.dispatchpath);
     });
 
     window.addEventListener("proton-spa-navigated", (ev) => {
@@ -322,6 +327,9 @@ return baseclass.extend({
       menuMode: this.getMenuMode(),
       animations: localStorage.getItem("proton-animations") !== "false",
       transparency: localStorage.getItem("proton-transparency") !== "false",
+      blurStrength: localStorage.getItem("proton-blur-strength") || "12",
+      density: localStorage.getItem("proton-density") || "comfortable",
+      customCss: localStorage.getItem("proton-custom-css") || "",
       logHighlight: localStorage.getItem("proton-log-highlight") !== "false",
       customFont: localStorage.getItem("proton-custom-font") !== "false",
     };
@@ -945,6 +953,7 @@ return baseclass.extend({
     }
 
     this.renderBreadcrumbs(this._menuTree, L.env.dispatchpath);
+    this.renderMobileBottomNav(this._menuTree, L.env.dispatchpath);
 
     const navToggle = document.querySelector("#menubar .navigation");
     if (navToggle)
@@ -1340,6 +1349,7 @@ return baseclass.extend({
       }
 
       this.renderBreadcrumbs(this._menuTree, pathSegments);
+      this.renderMobileBottomNav(this._menuTree, pathSegments);
     } catch (e) {
       console.warn("[Proton2025 menu] updateActiveMenu:", e);
     }
@@ -1570,6 +1580,128 @@ return baseclass.extend({
     return resolvedMode;
   },
 
+  renderMobileBottomNav(tree, pathSegments) {
+    try {
+      const enabled = localStorage.getItem("proton-mobile-bottom-nav") !== "false";
+      document.documentElement.classList.toggle("proton-no-bottom-nav", !enabled);
+
+      let nav = document.getElementById("proton-bottom-nav");
+      if (!enabled) {
+        if (nav) nav.remove();
+        return;
+      }
+
+      if (!tree || !document.body) return;
+
+      const hasRoute = (route) => {
+        const segs = route.split("/");
+        let node = tree;
+        for (let i = 0; i < segs.length; i++) {
+          node = node && node.children && node.children[segs[i]];
+        }
+        return !!(node && node.satisfied !== false);
+      };
+
+      const tr = (k) => (window.protonT ? window.protonT(k) : _(k));
+      const activeRoute = Array.isArray(pathSegments)
+        ? pathSegments.join("/")
+        : "";
+
+      const ifaceRoute = hasRoute("admin/network/network")
+        ? "admin/network/network"
+        : "admin/network/interfaces";
+      const thirdRoute = hasRoute("admin/network/wireless")
+        ? "admin/network/wireless"
+        : hasRoute("admin/network/firewall")
+          ? "admin/network/firewall"
+          : "admin/status/routes";
+      const thirdLabel =
+        thirdRoute === "admin/network/wireless"
+          ? tr("Wireless")
+          : thirdRoute === "admin/network/firewall"
+            ? tr("Firewall")
+            : tr("Routes");
+      const thirdIcon =
+        thirdRoute === "admin/network/wireless"
+          ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg>'
+          : thirdRoute === "admin/network/firewall"
+            ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>'
+            : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.5 6H15a3 3 0 0 1 3 3v6.5"/></svg>';
+
+      const items = [
+        {
+          id: "overview",
+          label: tr("Overview"),
+          href: L.url("admin", "status", "overview"),
+          active: activeRoute.indexOf("admin/status/overview") === 0,
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>',
+        },
+        {
+          id: "interfaces",
+          label: tr("Interfaces"),
+          href: L.url.apply(L, ifaceRoute.split("/")),
+          active: activeRoute.indexOf(ifaceRoute) === 0,
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M10 17h4"/></svg>',
+        },
+        {
+          id: "third",
+          label: thirdLabel,
+          href: L.url.apply(L, thirdRoute.split("/")),
+          active: activeRoute.indexOf(thirdRoute) === 0,
+          icon: thirdIcon,
+        },
+        {
+          id: "system",
+          label: tr("System"),
+          href: L.url("admin", "system", "system"),
+          active: activeRoute.indexOf("admin/system/system") === 0,
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z"/></svg>',
+        },
+        {
+          id: "menu",
+          label: tr("Menu"),
+          icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>',
+          onClick: () => {
+            const navBtn = document.querySelector("#menubar .navigation");
+            if (navBtn) navBtn.click();
+          },
+        },
+      ];
+
+      if (!nav) {
+        nav = document.createElement("nav");
+        nav.id = "proton-bottom-nav";
+        nav.className = "proton-bottom-nav";
+        nav.setAttribute("aria-label", tr("Quick navigation"));
+        document.body.appendChild(nav);
+      }
+
+      const frag = document.createDocumentFragment();
+      items.forEach((item) => {
+        const el = item.href
+          ? document.createElement("a")
+          : document.createElement("button");
+        el.className = "proton-bottom-nav-item" + (item.active ? " active" : "");
+        if (item.href) {
+          el.href = item.href;
+        } else {
+          el.type = "button";
+          el.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            item.onClick();
+          });
+        }
+        el.innerHTML = `<span class="proton-bottom-nav-icon" aria-hidden="true">${item.icon}</span><span class="proton-bottom-nav-label"></span>`;
+        el.querySelector(".proton-bottom-nav-label").textContent = item.label;
+        frag.appendChild(el);
+      });
+
+      nav.replaceChildren(frag);
+    } catch (e) {
+      console.warn("[Proton2025 menu] renderMobileBottomNav:", e);
+    }
+  },
+
   applyThemeSettings(settings) {
     if (settings.themeMode) {
       this.applyThemeMode(settings.themeMode);
@@ -1586,6 +1718,9 @@ return baseclass.extend({
     this.applyMenuMode(settings.menuMode);
     this.applyAnimations(settings.animations);
     this.applyTransparency(settings.transparency);
+    this.applyBlurStrength(settings.blurStrength);
+    this.applyDensity(settings.density);
+    this.applyCustomCss(settings.customCss);
     this.applyCustomFont(settings.customFont);
   },
 
@@ -1898,6 +2033,31 @@ return baseclass.extend({
     } else {
       document.documentElement.classList.remove("proton-transparency");
     }
+  },
+
+  applyBlurStrength(value) {
+    const num = parseInt(value, 10);
+    const clamped = isNaN(num) ? 12 : Math.max(0, Math.min(24, num));
+    document.documentElement.style.setProperty("--proton-blur", clamped + "px");
+  },
+
+  applyDensity(density) {
+    document.documentElement.classList.toggle(
+      "proton-density-compact",
+      density === "compact",
+    );
+  },
+
+  applyCustomCss(css) {
+    const safe =
+      typeof css === "string" ? css.replace(/<\/style/gi, "") : "";
+    let el = document.getElementById("proton-custom-css");
+    if (!el && document.head) {
+      el = document.createElement("style");
+      el.id = "proton-custom-css";
+      document.head.appendChild(el);
+    }
+    if (el) el.textContent = safe;
   },
 
   applyCustomFont(enabled) {

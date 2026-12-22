@@ -3266,6 +3266,202 @@
     return false;
   }
 
+  function getQuickActions() {
+    const buildAdminUrl = (route) => {
+      if (window.L && typeof window.L.url === "function") {
+        return window.L.url.apply(window.L, route.split("/"));
+      }
+      return "/cgi-bin/luci/" + route;
+    };
+
+    return [
+      {
+        id: "switch-theme-mode",
+        text: translate("Switch Theme Mode (Auto / Light / Dark)"),
+        keywords: [
+          "theme",
+          "mode",
+          "dark",
+          "light",
+          "auto",
+          "switch",
+          "toggle",
+          "тема",
+          "режим",
+          "темная",
+          "светлая",
+          "авто",
+        ],
+        description: translate("Cycle theme appearance between Auto, Light, and Dark"),
+        run: () => {
+          const btn = document.getElementById("proton-mode-toggle");
+          if (btn) {
+            btn.click();
+            return;
+          }
+          const order = ["auto", "light", "dark"];
+          const current = localStorage.getItem("proton-theme-mode") || "auto";
+          const next = order[(order.indexOf(current) + 1) % order.length];
+          localStorage.setItem("proton-theme-mode", next);
+          if (window.protonSettingsSync && typeof window.protonSettingsSync.set === "function") {
+            window.protonSettingsSync.set("mode", next);
+          }
+          window.dispatchEvent(new CustomEvent("proton-settings-synced"));
+        },
+      },
+      {
+        id: "toggle-sidebar",
+        text: translate("Toggle Sidebar / Menu Layout"),
+        keywords: [
+          "sidebar",
+          "menu",
+          "collapse",
+          "expand",
+          "rail",
+          "top",
+          "layout",
+          "боковая",
+          "панель",
+          "меню",
+          "свернуть",
+        ],
+        description: translate("Collapse/expand the sidebar or switch between top and side menu"),
+        run: () => {
+          const isMobile = window.matchMedia("(max-width: 800px)").matches;
+          const menuMode = localStorage.getItem("proton-menu-mode") === "side" ? "side" : "top";
+          if (!isMobile && menuMode === "side") {
+            const toggle = document.getElementById("proton-menu-toggle");
+            if (toggle) {
+              toggle.click();
+              return;
+            }
+          }
+          const nextMode = menuMode === "side" ? "top" : "side";
+          localStorage.setItem("proton-menu-mode", nextMode);
+          if (window.protonSettingsSync && typeof window.protonSettingsSync.set === "function") {
+            window.protonSettingsSync.set("menu_mode", nextMode);
+          }
+          window.dispatchEvent(new CustomEvent("proton-settings-synced"));
+        },
+      },
+      {
+        id: "toggle-density",
+        text: translate("Toggle Compact UI Density"),
+        keywords: [
+          "density",
+          "compact",
+          "comfortable",
+          "spacing",
+          "tables",
+          "плотность",
+          "компактный",
+          "таблицы",
+        ],
+        description: translate("Switch between Comfortable and Compact spacing"),
+        run: () => {
+          const next =
+            localStorage.getItem("proton-density") === "compact"
+              ? "comfortable"
+              : "compact";
+          localStorage.setItem("proton-density", next);
+          document.documentElement.classList.toggle(
+            "proton-density-compact",
+            next === "compact",
+          );
+          if (window.protonSettingsSync && typeof window.protonSettingsSync.set === "function") {
+            window.protonSettingsSync.set("density", next);
+          }
+          window.dispatchEvent(new CustomEvent("proton-settings-synced"));
+        },
+      },
+      {
+        id: "open-theme-settings",
+        text: translate("Open Theme Settings"),
+        keywords: [
+          "theme",
+          "settings",
+          "proton2025",
+          "appearance",
+          "accent",
+          "настройки",
+          "темы",
+          "оформление",
+        ],
+        description: translate("Open Proton2025 appearance and layout settings"),
+        run: () => {
+          window.location.assign(
+            buildAdminUrl("admin/system/system") + "#proton-theme-settings",
+          );
+        },
+      },
+      {
+        id: "rebuild-search-index",
+        text: translate("Rebuild Search Index"),
+        keywords: [
+          "rebuild",
+          "search",
+          "index",
+          "cache",
+          "refresh",
+          "поиск",
+          "индекс",
+          "пересобрать",
+          "кэш",
+        ],
+        description: translate("Open search index tools to rebuild or refresh cached entries"),
+        run: () => {
+          window.location.assign(
+            buildAdminUrl("admin/system/system") + "#proton-search-index-panel",
+          );
+        },
+      },
+      {
+        id: "reboot-router",
+        text: translate("Reboot Router"),
+        keywords: [
+          "reboot",
+          "restart",
+          "power",
+          "перезагрузка",
+          "перезагрузить",
+          "роутер",
+        ],
+        description: translate("Open System → Reboot page"),
+        run: () => {
+          window.location.assign(buildAdminUrl("admin/system/reboot"));
+        },
+      },
+    ];
+  }
+
+  function collectQuickActions(indexedItems) {
+    getQuickActions().forEach((action) => {
+      const entry = {
+        text: action.text,
+        href: "#proton-action-" + action.id,
+        navigateHref: "#proton-action-" + action.id,
+        altTexts: [],
+        semanticProfiles: [
+          {
+            keywords: action.keywords || [],
+            category: translate("Action"),
+            description: action.description || "",
+            boost: 10,
+          },
+        ],
+        semanticKeywords: dedupeStrings(action.keywords || []),
+        semanticCategories: [translate("Action")],
+        semanticDescription: action.description || "",
+        semanticBoost: 10,
+        isQuickAction: true,
+        actionId: action.id,
+        actionHandler: action.run,
+      };
+      refreshDerivedFields(entry);
+      indexedItems.push(entry);
+    });
+  }
+
   function indexMenu(force) {
     const semanticCount = getSemanticEntryCount();
     if (isIndexed && !force && indexedSemanticCount === semanticCount) return;
@@ -3279,6 +3475,7 @@
     collectLiveDataEntries(indexedItems, indexedByHref);
     collectPrefetchedPageEntries(indexedItems, indexedByHref);
     applySemanticMetadata(indexedItems, indexedByHref);
+    collectQuickActions(indexedItems);
 
     menuItems = indexedItems;
     isIndexed = menuItems.length > 0 || semanticCount > 0;
@@ -3395,6 +3592,13 @@
   function navigateToResult(link) {
     if (!link) return;
 
+    if (typeof link._protonActionHandler === "function") {
+      hideResults();
+      if (searchInput) searchInput.value = "";
+      link._protonActionHandler();
+      return;
+    }
+
     const href = link.getAttribute("href") || link.href;
     if (!href) return;
 
@@ -3497,12 +3701,19 @@
       link.setAttribute("aria-selected", "false");
 
       const titleHtml = highlightText(item.text, queryVariants);
+      const badgeHtml = item.isQuickAction
+        ? `<span class="proton-search-badge-action">${escapeHtml(translate("Action"))}</span>`
+        : "";
       const metaText = getResultMeta(item, queryVariants);
       const metaHtml = metaText
         ? `<span class="proton-search-result-meta">${escapeHtml(metaText)}</span>`
         : "";
 
-      link.innerHTML = `<span class="proton-search-result-main"><span class="proton-search-result-title">${titleHtml}</span></span>${metaHtml}`;
+      link.innerHTML = `<span class="proton-search-result-main"><span class="proton-search-result-title">${titleHtml}</span>${badgeHtml}</span>${metaHtml}`;
+      if (item.isQuickAction && typeof item.actionHandler === "function") {
+        link.classList.add("proton-search-result-action");
+        link._protonActionHandler = item.actionHandler;
+      }
 
       link.addEventListener("mouseenter", () => {
         const items = searchResults.querySelectorAll(
@@ -3986,13 +4197,34 @@
 
     indexMenu(false);
 
-    const query = normalizeText(searchInput.value);
+    const rawValue = (searchInput.value || "").trim();
+    const isActionOnly = rawValue.indexOf(">") === 0;
+    const query = normalizeText(isActionOnly ? rawValue.slice(1) : rawValue);
     const queryVariants = buildQueryVariants(query);
     searchResults.innerHTML = "";
     selectedIndex = -1;
 
-    if (!query) {
+    if (!isActionOnly && !query) {
       hideResults();
+      return;
+    }
+
+    if (isActionOnly) {
+      const actionItems = menuItems.filter((item) => item.isQuickAction);
+      const actionMatches = query
+        ? actionItems
+            .map((item) => ({
+              item: item,
+              score: scoreSemanticSearch(
+                item,
+                queryVariants,
+                tokenizeVariants(queryVariants),
+              ),
+            }))
+            .filter((m) => m.score > 0)
+            .sort((a, b) => b.score - a.score)
+        : actionItems.map((item) => ({ item: item, score: 100 }));
+      renderResults(actionMatches, queryVariants);
       return;
     }
 

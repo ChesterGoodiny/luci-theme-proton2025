@@ -1,5 +1,7 @@
 # luci-theme-proton2025
 
+In 1.5.0 RC1, use Appearance to set presets, density and blur. Custom CSS is included in configuration backups. Disable the mobile bottom bar under Layout. Press Ctrl+K and type `>` for quick actions.
+
 A dark LuCI theme for OpenWrt 23.05+ (ucode) with an optional light mode, a
 built-in page search and theme settings inside the LuCI UI.
 
@@ -266,6 +268,10 @@ Thanks goes to these wonderful people ([emoji key](https://allcontributors.org/d
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/smalleaves"><img src="https://avatars.githubusercontent.com/u/99544917?s=100" width="100px;" alt="smalleaves"/><br /><sub><b>smalleaves</b></sub></a><br /><a href="https://github.com/ChesterGoodiny/luci-theme-proton2025/commits?author=smalleaves" title="Documentation">📖</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/DoubleThePsycho"><img src="https://avatars.githubusercontent.com/u/27337177?s=100" width="100px;" alt="DoubleThePsycho"/><br /><sub><b>DoubleThePsycho</b></sub></a><br /><a href="https://github.com/ChesterGoodiny/luci-theme-proton2025/commits?author=DoubleThePsycho" title="Code">💻</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/zcluo"><img src="https://avatars.githubusercontent.com/u/642516?s=100" width="100px;" alt="zcluo"/><br /><sub><b>zcluo</b></sub></a><br /><a href="https://github.com/ChesterGoodiny/luci-theme-proton2025/commits?author=zcluo" title="Code">💻</a></td>
+    </tr>
+    <tr>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/228peace"><img src="https://avatars.githubusercontent.com/u/36070060?s=100" width="100px;" alt="228peace"/><br /><sub><b>228peace</b></sub></a><br /><a href="https://github.com/ChesterGoodiny/luci-theme-proton2025/commits?author=228peace" title="Code">💻</a> <a href="https://github.com/ChesterGoodiny/luci-theme-proton2025/pull/116" title="Translation">🌍</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/BalderSKY"><img src="https://avatars.githubusercontent.com/u/176767717?s=100" width="100px;" alt="BalderSKY"/><br /><sub><b>BalderSKY</b></sub></a><br /><a href="https://github.com/ChesterGoodiny/luci-theme-proton2025/commits?author=BalderSKY" title="Code">💻</a> <a href="https://github.com/ChesterGoodiny/luci-theme-proton2025/pull/134/files" title="Tests">⚠️</a></td>
     </tr>
   </tbody>
 </table>

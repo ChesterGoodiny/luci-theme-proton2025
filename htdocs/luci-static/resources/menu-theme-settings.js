@@ -76,8 +76,22 @@ return baseclass.extend({
             localStorage.getItem("proton-menu-mode") === "side"
               ? "side"
               : "top",
+          mobileBottomNav:
+            localStorage.getItem("proton-mobile-bottom-nav") !== "false",
           animations: localStorage.getItem("proton-animations") !== "false",
           transparency: localStorage.getItem("proton-transparency") !== "false",
+          blurStrength: Math.max(
+            0,
+            Math.min(
+              24,
+              parseInt(localStorage.getItem("proton-blur-strength") || "12", 10) || 0,
+            ),
+          ),
+          density:
+            localStorage.getItem("proton-density") === "compact"
+              ? "compact"
+              : "comfortable",
+          customCss: localStorage.getItem("proton-custom-css") || "",
           logHighlight:
             localStorage.getItem("proton-log-highlight") !== "false",
           customFont: localStorage.getItem("proton-custom-font") !== "false",
@@ -85,6 +99,12 @@ return baseclass.extend({
         };
 
         const t = (key) => (window.protonT ? window.protonT(key) : key);
+        const escHtml = (str) =>
+          String(str ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
 
         const settingsHTML = `
         <div id="proton-theme-settings" class="proton-settings-card">
@@ -102,6 +122,24 @@ return baseclass.extend({
           </div>
 
           <div class="proton-tab-content active" id="tab-appearance" role="tabpanel">
+
+          <div class="cbi-value">
+            <label class="cbi-value-title" for="proton-preset-select">${t(
+              "Theme Preset",
+            )}</label>
+            <div class="cbi-value-field">
+              <select id="proton-preset-select" class="cbi-input-select">
+                <option value="">${t("Select preset…")}</option>
+                <option value="default">${t("Proton Default")}</option>
+                <option value="dark-minimal">${t("Dark Minimal")}</option>
+                <option value="frosted-light">${t("Frosted Light")}</option>
+                <option value="compact-pro">${t("Compact Pro")}</option>
+              </select>
+              <div class="cbi-value-description">${t(
+                "Quickly apply a curated combination of mode, accent, density, and blur.",
+              )}</div>
+            </div>
+          </div>
 
           <div class="cbi-value">
             <label class="cbi-value-title" for="proton-mode-select">${t(
@@ -293,6 +331,66 @@ return baseclass.extend({
             </div>
           </div>
 
+          <div class="cbi-value">
+            <label class="cbi-value-title" for="proton-blur-range">${t(
+              "Blur Strength",
+            )}</label>
+            <div class="cbi-value-field">
+              <div class="proton-range-row">
+                <input id="proton-blur-range" class="proton-range-slider" type="range" min="0" max="24" step="1" value="${
+                  settings.blurStrength
+                }">
+                <span id="proton-blur-value" class="proton-range-value">${
+                  settings.blurStrength
+                }px</span>
+              </div>
+              <div class="cbi-value-description">${t(
+                "Adjust backdrop blur intensity for translucent panels and modals (0–24 px).",
+              )}</div>
+            </div>
+          </div>
+
+          <div class="cbi-value">
+            <label class="cbi-value-title" for="proton-density-select">${t(
+              "UI Density",
+            )}</label>
+            <div class="cbi-value-field">
+              <select id="proton-density-select" class="cbi-input-select">
+                <option value="comfortable" ${
+                  settings.density === "comfortable" ? "selected" : ""
+                }>${t("Comfortable")}</option>
+                <option value="compact" ${
+                  settings.density === "compact" ? "selected" : ""
+                }>${t("Compact")}</option>
+              </select>
+              <div class="cbi-value-description">${t(
+                "Control spacing inside tables, cards, and form rows.",
+              )}</div>
+            </div>
+          </div>
+
+          <div class="cbi-value">
+            <label class="cbi-value-title" for="proton-custom-css-input">${t(
+              "Custom CSS",
+            )}</label>
+            <div class="cbi-value-field">
+              <textarea id="proton-custom-css-input" class="cbi-input-textarea proton-custom-css-input" rows="4" maxlength="16384" placeholder="/* Optional custom CSS rules */">${escHtml(
+                settings.customCss,
+              )}</textarea>
+              <div style="margin-top: 8px; display: flex; gap: 8px; align-items: center;">
+                <button type="button" id="proton-custom-css-apply" class="btn cbi-button cbi-button-apply">${t(
+                  "Apply CSS",
+                )}</button>
+                <button type="button" id="proton-custom-css-clear" class="btn cbi-button">${t(
+                  "Clear",
+                )}</button>
+              </div>
+              <div class="cbi-value-description">${t(
+                "Optional CSS overrides stored in router configuration and included in backups.",
+              )}</div>
+            </div>
+          </div>
+
           </div>
 
           <div class="proton-tab-content" id="tab-layout" role="tabpanel">
@@ -384,6 +482,23 @@ return baseclass.extend({
               </select>
               <div class="cbi-value-description">${t(
                 "Where the main menu is placed on desktop screens. Mobile always uses the slide-out menu.",
+              )}</div>
+            </div>
+          </div>
+
+          <div class="cbi-value">
+            <label class="cbi-value-title" for="proton-mobile-bottom-nav-check">${t(
+              "Mobile Bottom Bar",
+            )}</label>
+            <div class="cbi-value-field">
+              <div class="cbi-checkbox">
+                <input id="proton-mobile-bottom-nav-check" type="checkbox" ${
+                  settings.mobileBottomNav ? "checked" : ""
+                }>
+                <label for="proton-mobile-bottom-nav-check"></label>
+              </div>
+              <div class="cbi-value-description">${t(
+                "Show a fixed quick-navigation bar at the bottom of the screen on mobile devices.",
               )}</div>
             </div>
           </div>
@@ -720,6 +835,22 @@ return baseclass.extend({
           this.applyMenuMode(mode);
         });
 
+        const mobileBottomNavCheck = document.getElementById(
+          "proton-mobile-bottom-nav-check",
+        );
+        mobileBottomNavCheck?.addEventListener("change", (e) => {
+          const enabled = !!e.target.checked;
+          localStorage.setItem(
+            "proton-mobile-bottom-nav",
+            enabled ? "true" : "false",
+          );
+          document.documentElement.classList.toggle(
+            "proton-no-bottom-nav",
+            !enabled,
+          );
+          window.dispatchEvent(new CustomEvent("proton-bottom-nav-changed"));
+        });
+
         const zoomRange = document.getElementById("proton-zoom-range");
         const zoomValue = document.getElementById("proton-zoom-value");
         const zoomMinus = document.getElementById("proton-zoom-minus");
@@ -933,6 +1064,103 @@ return baseclass.extend({
             );
             if (notif) notif.dataset.protonManaged = "true";
           }
+        });
+
+        const blurRange = document.getElementById("proton-blur-range");
+        const blurValue = document.getElementById("proton-blur-value");
+        if (blurRange) updateSliderFill(blurRange);
+        blurRange?.addEventListener("input", (e) => {
+          const val = Math.max(0, Math.min(24, parseInt(e.target.value, 10) || 0));
+          if (blurValue) blurValue.textContent = val + "px";
+          updateSliderFill(blurRange);
+          localStorage.setItem("proton-blur-strength", String(val));
+          this.applyBlurStrength(val);
+        });
+
+        const densitySelect = document.getElementById("proton-density-select");
+        densitySelect?.addEventListener("change", (e) => {
+          const val = e.target.value === "compact" ? "compact" : "comfortable";
+          localStorage.setItem("proton-density", val);
+          this.applyDensity(val);
+        });
+
+        const customCssInput = document.getElementById("proton-custom-css-input");
+        const saveCustomCss = (css) => {
+          const val = String(css || "").slice(0, 16384);
+          localStorage.setItem("proton-custom-css", val);
+          this.applyCustomCss(val);
+        };
+        document
+          .getElementById("proton-custom-css-apply")
+          ?.addEventListener("click", () => {
+            saveCustomCss(customCssInput ? customCssInput.value : "");
+          });
+        document
+          .getElementById("proton-custom-css-clear")
+          ?.addEventListener("click", () => {
+            if (customCssInput) customCssInput.value = "";
+            saveCustomCss("");
+          });
+
+        const presetSelect = document.getElementById("proton-preset-select");
+        const THEME_PRESETS = {
+          default: {
+            mode: "auto",
+            accent: "blue",
+            transparency: "true",
+            borderRadius: "default",
+            density: "comfortable",
+            blurStrength: "12",
+          },
+          "dark-minimal": {
+            mode: "dark",
+            accent: "default",
+            transparency: "false",
+            borderRadius: "sharp",
+            density: "compact",
+            blurStrength: "0",
+          },
+          "frosted-light": {
+            mode: "light",
+            accent: "blue",
+            transparency: "true",
+            borderRadius: "extra",
+            density: "comfortable",
+            blurStrength: "18",
+          },
+          "compact-pro": {
+            mode: "dark",
+            accent: "green",
+            transparency: "true",
+            borderRadius: "sharp",
+            density: "compact",
+            blurStrength: "8",
+          },
+        };
+        presetSelect?.addEventListener("change", (e) => {
+          const p = THEME_PRESETS[e.target.value];
+          if (!p) return;
+          localStorage.setItem("proton-theme-mode", p.mode);
+          localStorage.setItem("proton-accent-color", p.accent);
+          localStorage.setItem("proton-transparency", p.transparency);
+          localStorage.setItem("proton-border-radius", p.borderRadius);
+          localStorage.setItem("proton-density", p.density);
+          localStorage.setItem("proton-blur-strength", p.blurStrength);
+          this.loadAndApplyThemeSettings();
+          this.updateThemeModeToggle();
+          if (modeSelect) modeSelect.value = p.mode;
+          if (accentSelect) accentSelect.value = p.accent;
+          if (radiusSelect) radiusSelect.value = p.borderRadius;
+          if (densitySelect) densitySelect.value = p.density;
+          if (blurRange) {
+            blurRange.value = p.blurStrength;
+            if (blurValue) blurValue.textContent = p.blurStrength + "px";
+            updateSliderFill(blurRange);
+          }
+          const trCheck = document.getElementById("proton-transparency-check");
+          if (trCheck) trCheck.checked = p.transparency === "true";
+          const customRow = document.getElementById("proton-accent-custom-row");
+          if (customRow) customRow.style.display = "none";
         });
 
         const callProtonSettingsRpc = async (method, args = {}) => {
@@ -1333,8 +1561,12 @@ return baseclass.extend({
           "proton-page-width",
           "proton-menu-mode",
           "proton-menu-collapsed",
+          "proton-mobile-bottom-nav",
           "proton-animations",
           "proton-transparency",
+          "proton-blur-strength",
+          "proton-density",
+          "proton-custom-css",
           "proton-services-log",
           "proton-log-highlight",
           "proton-custom-font",
@@ -1435,6 +1667,9 @@ return baseclass.extend({
                 "proton-accent-custom": "#5e9eff",
                 "proton-zoom": "100",
                 "proton-transparency": "true",
+                "proton-blur-strength": "12",
+                "proton-density": "comfortable",
+                "proton-custom-css": "",
                 "proton-border-radius": "default",
                 "proton-tab-outline": "false",
                 "proton-tab-style": "modern",
@@ -1444,6 +1679,7 @@ return baseclass.extend({
                 "proton-page-width": "",
                 "proton-menu-mode": "top",
                 "proton-menu-collapsed": "false",
+                "proton-mobile-bottom-nav": "true",
                 "proton-custom-font": "true",
               };
 
