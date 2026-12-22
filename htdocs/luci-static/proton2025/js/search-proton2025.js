@@ -3277,7 +3277,7 @@
     return [
       {
         id: "switch-theme-mode",
-        text: tr("Switch Theme Mode (Auto / Light / Dark)"),
+        text: translate("Switch Theme Mode (Auto / Light / Dark)"),
         keywords: [
           "theme",
           "mode",
@@ -3292,7 +3292,7 @@
           "светлая",
           "авто",
         ],
-        description: tr("Cycle theme appearance between Auto, Light, and Dark"),
+        description: translate("Cycle theme appearance between Auto, Light, and Dark"),
         run: () => {
           const btn = document.getElementById("proton-mode-toggle");
           if (btn) {
@@ -3311,7 +3311,7 @@
       },
       {
         id: "toggle-sidebar",
-        text: tr("Toggle Sidebar / Menu Layout"),
+        text: translate("Toggle Sidebar / Menu Layout"),
         keywords: [
           "sidebar",
           "menu",
@@ -3325,7 +3325,7 @@
           "меню",
           "свернуть",
         ],
-        description: tr("Collapse/expand the sidebar or switch between top and side menu"),
+        description: translate("Collapse/expand the sidebar or switch between top and side menu"),
         run: () => {
           const isMobile = window.matchMedia("(max-width: 800px)").matches;
           const menuMode = localStorage.getItem("proton-menu-mode") === "side" ? "side" : "top";
@@ -3346,7 +3346,7 @@
       },
       {
         id: "toggle-density",
-        text: tr("Toggle Compact UI Density"),
+        text: translate("Toggle Compact UI Density"),
         keywords: [
           "density",
           "compact",
@@ -3357,7 +3357,7 @@
           "компактный",
           "таблицы",
         ],
-        description: tr("Switch between Comfortable and Compact spacing"),
+        description: translate("Switch between Comfortable and Compact spacing"),
         run: () => {
           const next =
             localStorage.getItem("proton-density") === "compact"
@@ -3376,7 +3376,7 @@
       },
       {
         id: "open-theme-settings",
-        text: tr("Open Theme Settings"),
+        text: translate("Open Theme Settings"),
         keywords: [
           "theme",
           "settings",
@@ -3387,7 +3387,7 @@
           "темы",
           "оформление",
         ],
-        description: tr("Open Proton2025 appearance and layout settings"),
+        description: translate("Open Proton2025 appearance and layout settings"),
         run: () => {
           window.location.assign(
             buildAdminUrl("admin/system/system") + "#proton-theme-settings",
@@ -3396,7 +3396,7 @@
       },
       {
         id: "rebuild-search-index",
-        text: tr("Rebuild Search Index"),
+        text: translate("Rebuild Search Index"),
         keywords: [
           "rebuild",
           "search",
@@ -3408,7 +3408,7 @@
           "пересобрать",
           "кэш",
         ],
-        description: tr("Open search index tools to rebuild or refresh cached entries"),
+        description: translate("Open search index tools to rebuild or refresh cached entries"),
         run: () => {
           window.location.assign(
             buildAdminUrl("admin/system/system") + "#proton-search-index-panel",
@@ -3417,7 +3417,7 @@
       },
       {
         id: "reboot-router",
-        text: tr("Reboot Router"),
+        text: translate("Reboot Router"),
         keywords: [
           "reboot",
           "restart",
@@ -3426,7 +3426,7 @@
           "перезагрузить",
           "роутер",
         ],
-        description: tr("Open System → Reboot page"),
+        description: translate("Open System → Reboot page"),
         run: () => {
           window.location.assign(buildAdminUrl("admin/system/reboot"));
         },
@@ -3444,13 +3444,13 @@
         semanticProfiles: [
           {
             keywords: action.keywords || [],
-            category: tr("Action"),
+            category: translate("Action"),
             description: action.description || "",
             boost: 10,
           },
         ],
         semanticKeywords: dedupeStrings(action.keywords || []),
-        semanticCategories: [tr("Action")],
+        semanticCategories: [translate("Action")],
         semanticDescription: action.description || "",
         semanticBoost: 10,
         isQuickAction: true,
@@ -3702,7 +3702,7 @@
 
       const titleHtml = highlightText(item.text, queryVariants);
       const badgeHtml = item.isQuickAction
-        ? `<span class="proton-search-badge-action">${escapeHtml(tr("Action"))}</span>`
+        ? `<span class="proton-search-badge-action">${escapeHtml(translate("Action"))}</span>`
         : "";
       const metaText = getResultMeta(item, queryVariants);
       const metaHtml = metaText

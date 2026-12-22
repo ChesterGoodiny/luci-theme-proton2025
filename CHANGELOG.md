@@ -2,6 +2,14 @@
 
 All notable changes to luci-theme-proton2025. Source of truth: GitHub Releases.
 
+## [1.5.0-rc1] (unreleased)
+
+- Appearance presets, blur, compact spacing and custom CSS stored with theme settings (#132).
+- Ctrl+K quick actions with the > prefix (#130), breadcrumbs (#129) and optional mobile navigation with responsive table cards (#131).
+- Header width toggle, responsive menu controls, scrollable submenus, Firefox zoom and settings sync (#121, #122, #123, #125, #126).
+- Feed integration, login branding, ACL, SPA titles, file manager styles and update locking (#124, #127, #128).
+- Correct free disk space when LuCI mixes MiB and GiB (#134).
+
 ## [1.4.6]
 
 ## Changes in version 1.4.6
