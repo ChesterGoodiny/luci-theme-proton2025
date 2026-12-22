@@ -2,13 +2,91 @@
 
 All notable changes to luci-theme-proton2025. Source of truth: GitHub Releases.
 
-## [1.5.0-rc1] (unreleased)
+## [1.5.0]
 
-- Appearance presets, blur, compact spacing and custom CSS stored with theme settings (#132).
-- Ctrl+K quick actions with the > prefix (#130), breadcrumbs (#129) and optional mobile navigation with responsive table cards (#131).
-- Header width toggle, responsive menu controls, scrollable submenus, Firefox zoom and settings sync (#121, #122, #123, #125, #126).
-- Feed integration, login branding, ACL, SPA titles, file manager styles and update locking (#124, #127, #128).
-- Correct free disk space when LuCI mixes MiB and GiB (#134).
+## Changes in version 1.5.0
+
+## Features
+
+- **Appearance presets** (PR #132 — @cergo666)
+  - Choose Proton Default, Dark Minimal, Frosted Light or Compact Pro to change the theme mode, accent, transparency, corner radius, spacing and blur together.
+  - Switch between comfortable and compact spacing, or adjust the blur on translucent panels from 0 to 24 px.
+  - Save custom CSS on the router so your overrides travel with your configuration backups.
+
+- **Quick actions in search** (PR #130 — @cergo666)
+  - Press `Ctrl+K` or `⌘K` and type `>` to list all six actions. Type a keyword to narrow the results.
+  - Cycle the theme mode, toggle the sidebar or switch compact spacing on and off.
+  - Open theme settings, search index tools or the System → Reboot page. Opening the reboot page leaves the router running.
+
+- **Mobile navigation** (PR #131 — @cergo666)
+  - At 800 px and below, the bottom bar puts Overview, Interfaces, Wireless, System and Menu within reach. If Wireless is unavailable, the third shortcut opens Firewall or Routes.
+  - The bar accounts for the phone’s bottom safe area. Turn it off under Layout → Mobile Bottom Bar.
+  - Wireless and device lists fit narrow screens more easily, with revised table cards and room for row actions.
+
+- **Desktop layout and breadcrumbs** (PRs #121 and #129)
+  - On screens wider than 1240 px, use the header button to switch between fixed and full page width. The choice syncs with the router’s theme settings.
+  - Breadcrumbs above the page content show where you are in LuCI and link back to available parent pages.
+
+## Fixes
+
+- **Firefox** — Theme changes now enter the settings save queue. Interface zoom uses font scaling on Gecko browsers.
+- **Menus** — Long submenus scroll instead of being clipped. Switching back to the top menu restores the header controls, and resizing to a mobile layout restores the menu button.
+- **Package Manager** — The free space indicator uses LuCI’s reported value when available. Otherwise it converts used and total space to the same unit before subtracting. This fixes negative values when LuCI mixes MiB and GiB (#133, #134).
+- **Login and permissions** — Fixed a flash of the wrong theme on the light login screen. The router validates uploaded logo data and requires write access to reset temperature peaks.
+- **Page navigation** — The browser tab title and File Manager styles now follow page changes without a full reload.
+- **Search** — Quick actions use the search module’s translation function so a missing helper no longer prevents indexing.
+- **Installation and updates** — The installer tries `wget` and `curl` and can install `curl` when needed. The built-in updater uses a package lock during installation. The removal script skips theme cleanup when the package manager sets `PKG_UPGRADE=1`.
+
+## Notes
+
+- **Upgrading from 1.4.6** — If LuCI switches to Bootstrap during the upgrade, select Proton2025 again under System → System → Language and Style and save the change.
+
+## Translations
+
+- Added the fixed-width button label across the bundled translations. New appearance, quick action and mobile navigation labels are available in English and Russian.
+
+## Build
+
+- Removed a duplicate `menuconfig` entry when the theme is included as an OpenWrt feed.
+- The IPK build uses Ubuntu 24.04 for the OpenWrt 23.05 SDK. The APK build follows `ubuntu-latest`.
+- Added regression tests for disk space calculations and quick action indexing.
+
+## Authors
+
+- @ChesterGoodiny — theme creator and maintainer, release integration and build fixes
+- @cergo666 — navigation, appearance, quick actions, Firefox zoom, login, updates and feed integration
+- @DoubleThePsycho — page width toggle, Firefox settings sync and responsive header controls
+- @frenzydrive — installer download fallback
+- @BalderSKY — Package Manager disk space calculation and regression tests
+
+## Thanks to earlier contributors
+
+These contributions shipped in earlier releases and remain part of the project's history.
+
+- @228peace — Load Average detection, font loading for CJK locales and Traditional Chinese translations (#114, #115, #116)
+- @fildunsky — login branding, background patterns, widget support and layout fixes (#50, #51, #64, #68, among others)
+- @zcluo — corrected whitespace in the Makefile version string (#49)
+- @smalleaves — README improvements (#10)
+
+## Pull Requests
+
+- #120 — Add downloader fallback and automatic curl installation (@frenzydrive)
+- #121 — Switch between fixed and full page width from the header (@DoubleThePsycho)
+- #122 — Restore settings saves in Firefox (@DoubleThePsycho)
+- #123 — Restore header controls and the mobile menu button after layout changes (@DoubleThePsycho)
+- #124 — Avoid duplicate menuconfig entries in feed builds (@cergo666)
+- #125 — Make long submenus scrollable (@cergo666)
+- #126 — Use font scaling for interface zoom in Firefox (@cergo666)
+- #127 — Fix light mode on login, validate logos and update access permissions (@cergo666)
+- #128 — Synchronize File Manager styles and page titles, and lock package installation (@cergo666)
+- #129 — Add page breadcrumbs (@cergo666)
+- #130 — Add quick actions to search (@cergo666)
+- #131 — Add mobile navigation and improve responsive tables (@cergo666)
+- #132 — Add appearance presets, spacing, blur and custom CSS (@cergo666)
+- #134 — Calculate free disk space across different units (@BalderSKY)
+- #135 — Integrate the release candidate and fix quick action translations (@ChesterGoodiny)
+
+---
 
 ## [1.4.6]
 

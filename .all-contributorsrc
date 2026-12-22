@@ -59,6 +59,20 @@
       "avatar_url": "https://avatars.githubusercontent.com/u/642516",
       "profile": "https://github.com/zcluo",
       "contributions": ["code"]
+    },
+    {
+      "login": "228peace",
+      "name": "228peace",
+      "avatar_url": "https://avatars.githubusercontent.com/u/36070060",
+      "profile": "https://github.com/228peace",
+      "contributions": ["code", "translation"]
+    },
+    {
+      "login": "BalderSKY",
+      "name": "BalderSKY",
+      "avatar_url": "https://avatars.githubusercontent.com/u/176767717",
+      "profile": "https://github.com/BalderSKY",
+      "contributions": ["code", "test"]
     }
   ]
 }

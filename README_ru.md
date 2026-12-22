@@ -279,6 +279,10 @@ Copyright 2025-2026 ChesterGoodiny.
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/DoubleThePsycho"><img src="https://avatars.githubusercontent.com/u/27337177?s=100" width="100px;" alt="DoubleThePsycho"/><br /><sub><b>DoubleThePsycho</b></sub></a><br /><a href="https://github.com/ChesterGoodiny/luci-theme-proton2025/commits?author=DoubleThePsycho" title="Code">💻</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/zcluo"><img src="https://avatars.githubusercontent.com/u/642516?s=100" width="100px;" alt="zcluo"/><br /><sub><b>zcluo</b></sub></a><br /><a href="https://github.com/ChesterGoodiny/luci-theme-proton2025/commits?author=zcluo" title="Code">💻</a></td>
     </tr>
+    <tr>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/228peace"><img src="https://avatars.githubusercontent.com/u/36070060?s=100" width="100px;" alt="228peace"/><br /><sub><b>228peace</b></sub></a><br /><a href="https://github.com/ChesterGoodiny/luci-theme-proton2025/commits?author=228peace" title="Code">💻</a> <a href="https://github.com/ChesterGoodiny/luci-theme-proton2025/pull/116" title="Translation">🌍</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/BalderSKY"><img src="https://avatars.githubusercontent.com/u/176767717?s=100" width="100px;" alt="BalderSKY"/><br /><sub><b>BalderSKY</b></sub></a><br /><a href="https://github.com/ChesterGoodiny/luci-theme-proton2025/commits?author=BalderSKY" title="Code">💻</a> <a href="https://github.com/ChesterGoodiny/luci-theme-proton2025/pull/134/files" title="Tests">⚠️</a></td>
+    </tr>
   </tbody>
 </table>
 
