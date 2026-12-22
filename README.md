@@ -1,6 +1,6 @@
 # luci-theme-proton2025
 
-In 1.5.0, use Appearance to set presets, density and blur. Custom CSS is included in configuration backups. Disable the mobile bottom bar under Layout. Press Ctrl+K and type `>` for quick actions.
+Version 1.5.0.1 keeps your density setting when you change presets and shows breadcrumbs only in sidebar mode. German, Spanish, French and Portuguese now use separate language packages.
 
 A dark LuCI theme for OpenWrt 23.05+ (ucode) with an optional light mode, a
 built-in page search and theme settings inside the LuCI UI.

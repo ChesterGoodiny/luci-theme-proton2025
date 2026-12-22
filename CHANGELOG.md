@@ -2,6 +2,21 @@
 
 All notable changes to luci-theme-proton2025. Source of truth: GitHub Releases.
 
+## [1.5.0.1]
+
+## Interface and navigation
+
+- Theme settings are grouped into Appearance, Layout, Features and Tools. Presets preserve UI density. Choose Comfortable or Compact in Appearance.
+- Breadcrumbs appear only with sidebar navigation.
+- The search index activity log uses compact rows and English messages across all interface languages.
+
+## Language packages and updates
+
+- German, Spanish, French and Portuguese ship as separate packages. The installer and LuCI fetch the active translation for the installed release. English is available offline when a translation is missing.
+- Tools shows the optional dictionary version, size and installation status. Retry a failed download immediately.
+- Language packages use a separate directory so older themes can restore their bundled dictionaries without file conflicts.
+- Preview builds skip stable updates. The updater recognizes release candidates and four-part versions.
+
 ## [1.5.0]
 
 ## Changes in version 1.5.0

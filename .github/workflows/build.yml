@@ -106,6 +106,10 @@ jobs:
             echo preview > package/luci-theme-proton2025/htdocs/luci-static/proton2025/i18n/theme.preview
           fi
 
+          if [[ "$GITHUB_REF" == refs/tags/v*-rc* ]]; then
+            sed -i "s/Proton2025 Theme v[0-9.]*$/Proton2025 Theme $GITHUB_REF_NAME/" package/luci-theme-proton2025/ucode/template/themes/proton2025/footer.ut
+          fi
+
           # Only the luci feed is needed: luci.mk and the luci-base host tools.
           # Cloning it from git.openwrt.org takes up to a minute, so a cached
           # copy is reused.
@@ -294,6 +298,8 @@ jobs:
             ' "$1" | sed -e 's/^## /### /' -e '/./,$!d'
           }
 
+          # RC tags share the change list with the target stable release.
+          VERSION="${VERSION%-rc[0-9]*}"
           section CHANGELOG_ru.md > "$RUNNER_TEMP/changes-ru.md"
           section CHANGELOG.md > "$RUNNER_TEMP/changes-en.md"
 
@@ -312,6 +318,12 @@ jobs:
               echo
               echo "См. / See [CHANGELOG.md](https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/CHANGELOG.md)."
             fi
+            if [[ "$GITHUB_REF_NAME" == *-rc* ]]; then
+              echo
+              echo 'Для проверки установите пакет темы из этого релиза вручную. Скрипт установки выбирает стабильный релиз.'
+              echo
+              echo 'Install the theme IPK or APK from this prerelease manually. The one-line installer tracks stable releases.'
+            else
             cat << 'INSTALL_END'
 
           ---
@@ -357,6 +369,7 @@ jobs:
           `luci-i18n-proton2025-*` packages. LuCI fetches the active one after login.
           Other languages are included in the main theme package.
           INSTALL_END
+            fi
           } > "$NOTES"
 
           # In a fork, "#89" would link to the fork's own issues and PRs.
