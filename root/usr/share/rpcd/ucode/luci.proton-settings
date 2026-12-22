@@ -7,7 +7,7 @@
 'use strict';
 
 import { cursor } from 'uci';
-import { popen, readfile, unlink } from 'fs';
+import { popen, readfile, unlink, stat } from 'fs';
 
 const CONFIG_NAME = 'proton2025';
 const SECTION_NAME = 'settings';
@@ -602,6 +602,29 @@ function installUpdate() {
 }
 
 
+const localeFiles = { de: 'DE-de', es: 'ES-es', fr: 'FR-fr', pt: 'PT-pt' };
+
+function localeStatus(locale) {
+        if (type(locale) != 'string' || !match(locale, /^(de|fr|es|pt)$/))
+                return { state: 'unsupported' };
+
+        const dir = '/www/luci-static/proton2025/i18n/';
+        const version = trimOutput(readfile(dir + 'theme.version'));
+        const bytes = stat(dir + localeFiles[locale] + '.js')?.size ?? 0;
+        if (bytes && length(version) && trimOutput(readfile(dir + locale + '.version')) == version)
+                return { state: 'installed', version: version, bytes: bytes };
+
+        if (stat(dir + 'theme.preview'))
+                return { state: 'preview', version: version };
+
+        const path = '/tmp/proton2025-locale-' + locale + '.status';
+        const record = split(trimOutput(readfile(path)), ' ');
+        let state = record[0] == version ? record[1] : 'missing';
+        if ((state == 'downloading' || state == 'installing') && time() - (stat(path)?.mtime ?? 0) > 90)
+                state = 'timeout';
+        return { state: state, version: version };
+}
+
 // RPC method definitions
 const methods = {
 	getSettings: {
@@ -636,15 +659,22 @@ const methods = {
                         return checkUpdate();
                 }
         },
+        getLocaleStatus: {
+                args: { locale: '' },
+                call: function(req) {
+                        return localeStatus(req.args?.locale);
+                }
+        },
         syncLocale: {
                 args: { locale: '' },
                 call: function(req) {
                         const locale = req.args?.locale;
-                        if (type(locale) != 'string' || !match(locale, /^(de|fr|es|pt)$/))
-                                return { queued: false };
+                        const status = localeStatus(locale);
+                        if (status.state in [ 'unsupported', 'preview', 'installed', 'downloading', 'installing' ])
+                                return status;
                         // Run outside rpcd so a slow GitHub connection cannot stall LuCI.
-                        runCommand("flock -n /tmp/proton2025-locale.lock sh /usr/libexec/proton2025-locale " + locale + " </dev/null >/dev/null 2>&1 &");
-                        return { queued: true };
+                        runCommand("flock -x /tmp/proton2025-locale.lock sh /usr/libexec/proton2025-locale " + locale + " </dev/null >/dev/null 2>&1 &");
+                        return { state: 'queued' };
                 }
         },
         installUpdate: {

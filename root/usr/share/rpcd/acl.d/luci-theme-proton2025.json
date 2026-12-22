@@ -17,6 +17,7 @@
                 "luci.proton-settings": [
                     "getSettings",
                     "getVersion",
+                    "getLocaleStatus",
                     "checkUpdate"
                 ],
                 "system": [

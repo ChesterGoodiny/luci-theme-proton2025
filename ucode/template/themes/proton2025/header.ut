@@ -419,7 +419,7 @@ body {
 	if (__langBase in [ 'de', 'fr', 'es', 'pt' ]) {
 		let dir = '/www/luci-static/proton2025/i18n/';
 		let version = readfile(dir + 'theme.version');
-		if (!stat(dir + __localeFile + '.js') ||
+		if (!stat(dir + __localeFile + '.js')?.size ||
 		    (version && readfile(dir + __langBase + '.version') != version)) {
 			__missingLocale = __langBase;
 			__localeFile = 'EN-en';
@@ -715,7 +715,7 @@ body {
 {% endif %}
 </head>
 {% let __page = length(ctx.path) ? join('-', ctx.path) : join('-', ctx.request_path); %}
-<body class="lang_{{ dispatcher.lang }}" data-page="{{ entityencode(__page, true) }}"{% if (__missingLocale): %} data-proton-missing-locale="{{ __missingLocale }}"{% endif %}>
+<body class="lang_{{ dispatcher.lang }}" data-page="{{ entityencode(__page, true) }}"{% if (__missingLocale): %} data-proton-missing-locale="{{ __missingLocale }}"{% if (stat('/www/luci-static/proton2025/i18n/theme.preview')): %} data-proton-preview="1"{% endif %}{% endif %}>
 
 <p class="skiplink">
 <span id="skiplink1"><a href="#navigation">{{ _('Skip to navigation') }}</a></span>

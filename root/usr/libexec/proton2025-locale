@@ -15,6 +15,7 @@ if [ -s "$dir/$dict.js" ] && [ -s "$dir/$lang.version" ] &&
     [ "$(cat "$dir/theme.version")" = "$(cat "$dir/$lang.version")" ]; then
     exit 0
 fi
+[ ! -f "$dir/theme.preview" ] || exit 1
 version=$(cat "$dir/theme.version")
 echo "$version" | grep -Eq '^[0-9]+(\.[0-9]+)+([-~_]rc[0-9]+)?-r[0-9]+$' || exit 1
 # SDK versions use ~rc (opkg) and _rc (apk), GitHub tags use -rc.
@@ -23,7 +24,18 @@ repo=ChesterGoodiny/luci-theme-proton2025
 pkg=luci-i18n-proton2025-$lang
 umask 077
 tmp=$(mktemp -d /tmp/proton-locale.XXXXXX)
-trap 'rm -rf "$tmp"' EXIT
+state=/tmp/proton2025-locale-$lang.status
+publish() {
+    printf '%s %s\n' "$version" "$1" > "$tmp/status"
+    mv -f "$tmp/status" "$state"
+}
+failure=metadata
+finish() {
+    [ -z "$failure" ] || publish "$failure"
+    rm -rf "$tmp"
+}
+trap finish EXIT
+publish downloading
 cd "$tmp"
 wget -qO release --timeout=10 "https://api.github.com/repos/$repo/releases/tags/$tag"
 if command -v apk >/dev/null 2>&1; then
@@ -34,12 +46,21 @@ else
         file="${pkg}_${version%-r*}-${version##*-r}_all.ipk"
     fi
 fi
+failure=asset
 digest=$(jsonfilter -i release -e "@.assets[@.name='$file'].digest")
 echo "$digest" | grep -Eq '^sha256:[0-9a-f]{64}$' || exit 1
+failure=download
 wget -qO "$file" --timeout=30 "https://github.com/$repo/releases/download/$tag/$file"
+failure=checksum
 [ "$(sha256sum "$file" | cut -d' ' -f1)" = "${digest#sha256:}" ] || exit 1
+failure=changed
 [ "$(cat "$dir/theme.version")" = "$version" ] || exit 1
+failure=install
+publish installing
 case "$file" in
     *.apk) apk add --allow-untrusted "$tmp/$file" ;;
     *.ipk) opkg install "$tmp/$file" ;;
 esac
+[ -s "$dir/$dict.js" ] && [ "$(cat "$dir/$lang.version")" = "$version" ] || exit 1
+failure=
+rm -f "$state"

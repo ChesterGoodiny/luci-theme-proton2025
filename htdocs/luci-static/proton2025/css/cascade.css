@@ -9962,6 +9962,21 @@ body.login-page {
     flex-wrap: wrap;
 }
 
+#tab-tools #proton-locale-row {
+    order: 1;
+    width: 100%;
+    overflow-wrap: anywhere;
+}
+
+#tab-tools #proton-locale-retry {
+    margin-inline-start: 0.5rem;
+}
+
+#tab-tools #proton-locale-retry[hidden],
+#tab-tools #proton-locale-row[hidden] {
+    display: none !important;
+}
+
 #tab-tools #proton-update-status {
     width: 100%;
     margin: 0;

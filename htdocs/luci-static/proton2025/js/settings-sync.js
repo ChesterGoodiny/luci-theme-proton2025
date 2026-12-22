@@ -251,18 +251,23 @@
     ).catch(() => {});
   }
 
-  function syncMissingLocale() {
+  let localeRequest;
+  async function syncMissingLocale(manual = false) {
     const locale = document.body?.dataset.protonMissingLocale;
-    if (!locale) return;
+    if (!locale || document.body.dataset.protonPreview) return;
+    if (localeRequest) return localeRequest;
     const key = "proton-" + locale + "-retry";
     try {
-      if (Number(sessionStorage.getItem(key)) > Date.now()) return;
-      sessionStorage.setItem(key, String(Date.now() + 300000));
+      if (!manual && Number(sessionStorage.getItem(key)) > Date.now()) return;
+      sessionStorage.setItem(key, String(Date.now() + 30000));
     } catch {
-      // Storage can be disabled. The router also serializes package downloads.
+      // Private browsing may disable storage.
     }
-    delete document.body.dataset.protonMissingLocale;
-    callSettingsRpc("syncLocale", { locale }).catch(() => {});
+    localeRequest = callSettingsRpc("syncLocale", { locale })
+      .then((response) => response?.result?.[1]?.state || "denied")
+      .catch(() => "offline")
+      .finally(() => { localeRequest = null; });
+    return localeRequest;
   }
 
   async function syncFromUci() {
@@ -339,6 +344,7 @@
   };
 
   window.protonSettingsSync = {
+    syncMissingLocale,
     syncFromUci: syncFromUci,
     saveToUci: saveToUci,
     flushPendingChanges: saveToUci,

@@ -588,6 +588,10 @@ return baseclass.extend({
                 )}</a>
               </div>
               <div class="cbi-value-description proton-update-meta">
+                <div id="proton-locale-row" hidden>
+                  <span id="proton-locale-status" role="status"></span>
+                  <button type="button" class="cbi-button cbi-button-action" id="proton-locale-retry" hidden>Retry</button>
+                </div>
                 <div>${t("Current version")}: <strong id="proton-update-current">—</strong></div>
                 <div>${t("Latest version")}: <strong id="proton-update-latest">—</strong></div>
                 <div id="proton-update-status">${t(
@@ -1202,6 +1206,63 @@ return baseclass.extend({
           const result = await response.json();
           return result?.result?.[1] || null;
         };
+
+        const locale = document.documentElement.lang.toLowerCase().split(/[-_]/)[0];
+        if (["de", "es", "fr", "pt"].includes(locale)) {
+          const row = document.getElementById("proton-locale-row");
+          const status = document.getElementById("proton-locale-status");
+          const retry = document.getElementById("proton-locale-retry");
+          const missing = document.body.dataset.protonMissingLocale;
+          const errors = {
+            metadata: "Cannot reach the GitHub release. Check connectivity or API limits.",
+            asset: "Package or SHA-256 digest unavailable.",
+            download: "Download failed. Check connectivity.",
+            checksum: "Checksum mismatch. Package rejected.",
+            changed: "Theme version changed. Reload this page.",
+            install: "Install failed. Check free space and the package manager.",
+            timeout: "Installation timed out.",
+            offline: "LuCI is unreachable.",
+            denied: "Theme update permission required.",
+          };
+          let timer;
+          const render = (text, canRetry = false) => {
+            row.hidden = false;
+            status.textContent = `${t("Language pack")} · ${locale.toUpperCase()} · ${text}`;
+            retry.hidden = !canRetry;
+          };
+          const refresh = async (attempt = 0) => {
+            if (!row.isConnected) return;
+            const result = await callProtonSettingsRpc("getLocaleStatus", { locale })
+              .catch(() => null);
+            if (!row.isConnected) return;
+            const state = result?.state;
+            if (state === "installed") {
+              const size = (result.bytes / 1024).toFixed(1);
+              render(`${t("Installed")} · ${result.version} · ${size} KiB` +
+                (missing ? " · Reload to apply" : ""));
+            } else if (state === "preview") {
+              render(`Test build · Install luci-i18n-proton2025-${locale} from the same ZIP. Using English.`);
+            } else if (attempt < 45 && (["downloading", "installing"].includes(state) ||
+                       (state === "missing" && attempt < 3))) {
+              render(state === "installing" ? "Installing…" : "Checking…");
+              timer = setTimeout(() => refresh(attempt + 1), 2000);
+            } else {
+              render((errors[state] || "Translation unavailable.") +
+                (missing ? " Using English." : ""), !!missing);
+            }
+          };
+          retry.addEventListener("click", async () => {
+            clearTimeout(timer);
+            render("Checking…");
+            const state = await window.protonSettingsSync?.syncMissingLocale(true);
+            if (errors[state]) {
+              render(errors[state] + " Using English.", true);
+              return;
+            }
+            timer = setTimeout(() => refresh(), 750);
+          });
+          refresh();
+        }
 
         const updateCheckButton = document.getElementById(
           "proton-update-check",

@@ -83,6 +83,15 @@ theme update permissions. Reload the page after installation. If the package
 or its SHA-256 digest is unavailable, the theme uses English. For offline use,
 install the theme first, then the translation of the same version and format.
 
+**Test builds.** Extract the trusted Actions ZIP for your package manager in
+an empty directory on the router. Run `sh install-preview.sh` there to verify
+the files and install the theme with the configured language. With LuCI Auto,
+specify the desired package, for example `sh install-preview.sh fr`. Preview
+builds never request a translation from a release. You can also upload the
+matching packages together in Software. **Tools → Language pack** shows
+the active optional dictionary and any installation error. On release builds,
+**Retry** starts a new attempt immediately.
+
 ## Updating
 
 Re-run the install command, or let the theme update itself from **System →

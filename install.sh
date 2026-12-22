@@ -278,6 +278,16 @@ resolve_asset() {
         fi
 
         version="${tag#v}"
+        # Release tags use -rc, native package filenames use _rc or ~rc.
+        case "$version" in
+            *-rc[0-9]*)
+                if [ "$PKG_IS_APK" -eq 1 ]; then
+                    version="${version%-rc*}_rc${version##*-rc}"
+                else
+                    version="${version%-rc*}~rc${version##*-rc}"
+                fi
+                ;;
+        esac
 
         if [ "$PKG_IS_APK" -eq 1 ]; then
             ASSET_URL="https://github.com/${REPO}/releases/download/${tag}/${PKG_NAME}-${version}-r1.apk"

@@ -1,4 +1,6 @@
 window.ProtonTranslations = {
+  "Language pack": "Pacote de idioma",
+  "Installed": "Instalado",
   "Services Monitor": "Monitor de Serviços",
   "Widget Settings": "Configurações de Widgets",
   "Widgets are unavailable": "Widgets indisponíveis",

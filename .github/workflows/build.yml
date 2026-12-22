@@ -102,6 +102,10 @@ jobs:
             --exclude 'staging_dir' \
             "$GITHUB_WORKSPACE/" package/luci-theme-proton2025/
 
+          if [[ "$GITHUB_REF" != refs/tags/v* ]]; then
+            echo preview > package/luci-theme-proton2025/htdocs/luci-static/proton2025/i18n/theme.preview
+          fi
+
           # Only the luci feed is needed: luci.mk and the luci-base host tools.
           # Cloning it from git.openwrt.org takes up to a minute, so a cached
           # copy is reused.
@@ -206,6 +210,31 @@ jobs:
             test -s "$dir/$dict"
             test "$(find "$dir" -name '*.js' | wc -l)" -eq 1
             cmp "$base/$i18n/theme.version" "$dir/$lang.version"
+          done
+
+      - name: Prepare offline test installer
+        if: "!startsWith(github.ref, 'refs/tags/v')"
+        run: |
+          cd "dist/${{ matrix.package_format }}"
+          test -f "$RUNNER_TEMP/check/$(basename luci-theme-proton2025*)/www/luci-static/proton2025/i18n/theme.preview"
+          cp "$GITHUB_WORKSPACE/tests/install-preview.sh" .
+          sha256sum *.${{ matrix.package_format }} > SHA256SUMS
+          sh -n install-preview.sh
+          sha256sum -c SHA256SUMS
+          # Exercise selection with a stub package manager. Nothing is installed.
+          mock="$RUNNER_TEMP/preview-bin"
+          mkdir -p "$mock"
+          if [ "${{ matrix.package_format }}" = apk ]; then pm=apk; else pm=opkg; fi
+          printf '%s\n' '#!/bin/sh' 'printf "%s\n" "$@" > "$RUNNER_TEMP/selection"' > "$mock/$pm"
+          chmod +x "$mock/$pm"
+          for lang in de es fr pt_BR ru; do
+            PATH="$mock:$PATH" sh install-preview.sh "$lang"
+            grep -q 'luci-theme-proton2025' "$RUNNER_TEMP/selection"
+            if [ "$lang" = ru ]; then
+              if grep -q 'luci-i18n' "$RUNNER_TEMP/selection"; then exit 1; fi
+            else
+              grep -q "luci-i18n-proton2025-${lang%_BR}" "$RUNNER_TEMP/selection"
+            fi
           done
 
       - name: Upload ${{ matrix.package_format }} artifact
