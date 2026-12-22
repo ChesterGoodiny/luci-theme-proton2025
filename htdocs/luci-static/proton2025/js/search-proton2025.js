@@ -3345,36 +3345,6 @@
         },
       },
       {
-        id: "toggle-density",
-        text: translate("Toggle Compact UI Density"),
-        keywords: [
-          "density",
-          "compact",
-          "comfortable",
-          "spacing",
-          "tables",
-          "плотность",
-          "компактный",
-          "таблицы",
-        ],
-        description: translate("Switch between Comfortable and Compact spacing"),
-        run: () => {
-          const next =
-            localStorage.getItem("proton-density") === "compact"
-              ? "comfortable"
-              : "compact";
-          localStorage.setItem("proton-density", next);
-          document.documentElement.classList.toggle(
-            "proton-density-compact",
-            next === "compact",
-          );
-          if (window.protonSettingsSync && typeof window.protonSettingsSync.set === "function") {
-            window.protonSettingsSync.set("density", next);
-          }
-          window.dispatchEvent(new CustomEvent("proton-settings-synced"));
-        },
-      },
-      {
         id: "open-theme-settings",
         text: translate("Open Theme Settings"),
         keywords: [

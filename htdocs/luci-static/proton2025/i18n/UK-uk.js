@@ -1,4 +1,5 @@
 window.ProtonTranslations = {
+  "Preview build. Install a new build manually.": "Тестова збірка. Установіть нову версію вручну.",
   "Services Monitor": "Моніторинг сервісів",
   "Widget Settings": "Налаштування віджетів",
   "Widgets are unavailable": "Віджети недоступні",
@@ -9,8 +10,6 @@ window.ProtonTranslations = {
   Widgets: "Віджети",
   Features: "Функції",
   Tools: "Інструменти",
-  "Activity Log": "Журнал активності",
-  "No activity recorded yet.": "Активність ще не зареєстрована.",
   Ready: "Готовий",
   "Click ⚙ to add services": "Натисніть ⚙ для додавання сервісів",
   "My Services": "Мої сервіси",
@@ -130,6 +129,8 @@ window.ProtonTranslations = {
   "Tab outlines": "Обводка вкладок",
   "Outline inactive tabs on LuCI pages":
     "Обводити неактивні вкладки на сторінках LuCI",
+  "Login page": "Сторінка входу",
+  "Tabs and effects": "Вкладки та ефекти",
   "Tab Style": "Стиль вкладок",
   "Modern tabs": "Сучасні вкладки",
   "Classic LuCI tabs": "Класичні вкладки LuCI",
@@ -272,24 +273,6 @@ window.ProtonTranslations = {
   "Index errors": "Помилки індексації",
   "Not indexed yet": "Ще не індексувалося",
   "Search index updated successfully.": "Індекс пошуку успішно оновлено.",
-  "Route errors": "Помилки маршрутів",
-  "Cache write errors": "Помилки запису кешу",
-  "Index issues": "Проблеми індексації",
-  "Preparing route list": "Підготовка списку маршрутів",
-  "Running now": "Виконується",
-  "Routes queued": "Маршрутів у черзі",
-  Details: "Подробиці",
-  "Error details": "Подробиці помилки",
-  "Indexed pages": "Проіндексовані сторінки",
-  "Cached index cleared.": "Кеш індексу очищено.",
-  "Index run started.": "Індексацію запущено.",
-  "Index run canceled.": "Індексацію скасовано.",
-  "Index run failed.": "Індексація завершилася помилкою.",
-  "Index run failed before completion.":
-    "Індексація перервалася до завершення.",
-  "Index run completed with warnings.":
-    "Індексація завершена з попередженнями.",
-  "Index run completed.": "Індексація завершена.",
   "Search indexing is still running. Stay on this page until it finishes, or cancel indexing first.":
     "Індексація пошуку ще виконується. Залиштеся на цій сторінці до її завершення або спершу скасуйте індексацію.",
   "Clear indexed search data? This removes cached search pages on the router until the next indexing run.":

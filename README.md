@@ -1,6 +1,6 @@
 # luci-theme-proton2025
 
-In 1.5.0, use Appearance to set presets, density and blur. Custom CSS is included in configuration backups. Disable the mobile bottom bar under Layout. Press Ctrl+K and type `>` for quick actions.
+Version 1.5.0.1 keeps your density setting when you change presets and shows breadcrumbs only in sidebar mode. German, Spanish, French and Portuguese now use separate language packages.
 
 A dark LuCI theme for OpenWrt 23.05+ (ucode) with an optional light mode, a
 built-in page search and theme settings inside the LuCI UI.
@@ -69,6 +69,33 @@ Reload LuCI in the browser afterwards (Ctrl+F5). If you prefer to install the
 package by hand, take the exact file name from the
 [Releases page](https://github.com/ChesterGoodiny/luci-theme-proton2025/releases) —
 `.apk` if `command -v apk` prints a path, `.ipk` otherwise.
+
+### Language packages
+
+German (de), French (fr), Spanish (es) and Portuguese (pt) are available
+as separate packages named `luci-i18n-proton2025-<code>`. English, Russian,
+Ukrainian, Italian, Polish and both Chinese variants remain bundled.
+
+The installer fetches the selected translation from the same GitHub release.
+With **Auto**, after a language change or after an upgrade, the first signed-in
+page requests the matching package in the background if needed. This requires
+theme update permissions. Reload the page after installation. If the package
+or its SHA-256 digest is unavailable, the theme uses English. For offline use,
+install the theme first, then the translation of the same version and format.
+
+**Test builds.** Extract the trusted Actions ZIP for your package manager in
+an empty directory on the router. Run `sh install-preview.sh` there to verify
+the files and install the theme with the configured language. With LuCI Auto,
+specify the desired package, for example `sh install-preview.sh fr`. Preview
+builds never request a translation from a release. You can also upload the
+matching packages together in Software. **Tools → Language pack** shows
+the active optional dictionary and any installation error. On release builds,
+**Retry** starts a new attempt immediately.
+
+Preview builds disable the stable updater. To migrate from an earlier preview,
+use the new ZIP installer so that all installed language packages move to
+`i18n/packs/`. Older releases such as 1.5.0 can then use their own bundled
+dictionaries without file conflicts. Keep a settings backup before switching.
 
 ## Updating
 

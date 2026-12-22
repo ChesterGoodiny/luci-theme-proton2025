@@ -529,7 +529,10 @@
 
     var row = createRow();
 
-    if (accentRow && accentRow.parentNode) {
+    var loginPanel = settingsBlock.querySelector("#proton-login-panel");
+    if (loginPanel) {
+      loginPanel.appendChild(row);
+    } else if (accentRow && accentRow.parentNode) {
       accentRow.parentNode.insertBefore(row, accentRow.nextSibling);
     } else if (themeRow && themeRow.parentNode) {
       themeRow.parentNode.insertBefore(row, themeRow.nextSibling);

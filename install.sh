@@ -262,7 +262,7 @@ resolve_asset() {
     fi
 
     ASSET_URL=$(printf "%s" "$response" |
-        grep -o "https://[^\"]*${PKG_NAME}[^\"]*\.${ext}" | head -n1)
+        grep -o "https://github.com/${REPO}/releases/download/[^/\"]*/${PKG_NAME}[-_][0-9][^/\"]*\.${ext}" | head -n1)
 
     if [ -z "$ASSET_URL" ]; then
         tag=""
@@ -278,6 +278,16 @@ resolve_asset() {
         fi
 
         version="${tag#v}"
+        # Release tags use -rc, published package filenames use _rc or .rc.
+        case "$version" in
+            *-rc[0-9]*)
+                if [ "$PKG_IS_APK" -eq 1 ]; then
+                    version="${version%-rc*}_rc${version##*-rc}"
+                else
+                    version="${version%-rc*}.rc${version##*-rc}"
+                fi
+                ;;
+        esac
 
         if [ "$PKG_IS_APK" -eq 1 ]; then
             ASSET_URL="https://github.com/${REPO}/releases/download/${tag}/${PKG_NAME}-${version}-r1.apk"
@@ -328,6 +338,19 @@ install_package() {
     fi
 
     ok "Package installed"
+
+    # Auto is resolved by LuCI after login.
+    local lang
+    lang=$(uci -q get luci.main.lang 2>/dev/null || true)
+    lang=${lang%%[-_]*}
+    case "$lang" in
+        de|fr|es|pt)
+            if [ -f /usr/libexec/proton2025-locale ]; then
+                info "Installing the matching translation ($lang)..."
+                sh /usr/libexec/proton2025-locale "$lang" || warn "Translation unavailable; using English"
+            fi
+            ;;
+    esac
 }
 
 install_dashboard() {

@@ -1,4 +1,7 @@
 window.ProtonTranslations = {
+  "Preview build. Install a new build manually.": "Testversion. Neue Versionen bitte manuell installieren.",
+  "Language pack": "Sprachpaket",
+  "Installed": "Installiert",
   "Services Monitor": "Dienste-Monitor",
   "Widget Settings": "Widget-Einstellungen",
   "Widgets are unavailable": "Widgets nicht verfügbar",
@@ -9,8 +12,6 @@ window.ProtonTranslations = {
   Widgets: "Widgets",
   Features: "Funktionen",
   Tools: "Werkzeuge",
-  "Activity Log": "Aktivitätsprotokoll",
-  "No activity recorded yet.": "Noch keine Aktivitäten aufgezeichnet.",
   Ready: "Bereit",
   "Click ⚙ to add services": "Klicken Sie auf ⚙, um Dienste hinzuzufügen",
   "My Services": "Meine Dienste",
@@ -131,6 +132,8 @@ window.ProtonTranslations = {
   "Tab outlines": "Tab-Umrisse",
   "Outline inactive tabs on LuCI pages":
     "Inaktive Tabs auf LuCI-Seiten umranden",
+  "Login page": "Anmeldeseite",
+  "Tabs and effects": "Tabs und Effekte",
   "Tab Style": "Tab-Stil",
   "Modern tabs": "Moderne Tabs",
   "Classic LuCI tabs": "Klassische LuCI-Tabs",
@@ -274,24 +277,6 @@ window.ProtonTranslations = {
   "Index errors": "Indexierungsfehler",
   "Not indexed yet": "Noch nicht indexiert",
   "Search index updated successfully.": "Suchindex erfolgreich aktualisiert.",
-  "Route errors": "Routenfehler",
-  "Cache write errors": "Cache-Schreibfehler",
-  "Index issues": "Indexierungsprobleme",
-  "Preparing route list": "Routenliste wird vorbereitet",
-  "Running now": "Läuft gerade",
-  "Routes queued": "Routen in der Warteschlange",
-  Details: "Details",
-  "Error details": "Fehlerdetails",
-  "Indexed pages": "Indexierte Seiten",
-  "Cached index cleared.": "Zwischengespeicherter Index gelöscht.",
-  "Index run started.": "Indexierungslauf gestartet.",
-  "Index run canceled.": "Indexierungslauf abgebrochen.",
-  "Index run failed.": "Indexierungslauf fehlgeschlagen.",
-  "Index run failed before completion.":
-    "Indexierungslauf wurde vor dem Abschluss abgebrochen.",
-  "Index run completed with warnings.":
-    "Indexierungslauf mit Warnungen abgeschlossen.",
-  "Index run completed.": "Indexierungslauf abgeschlossen.",
   "Search indexing is still running. Stay on this page until it finishes, or cancel indexing first.":
     "Die Suchindexierung läuft noch. Bleiben Sie auf dieser Seite, bis sie abgeschlossen ist, oder brechen Sie die Indexierung zuerst ab.",
   "Clear indexed search data? This removes cached search pages on the router until the next indexing run.":

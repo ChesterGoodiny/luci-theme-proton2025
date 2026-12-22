@@ -17,6 +17,7 @@
                 "luci.proton-settings": [
                     "getSettings",
                     "getVersion",
+                    "getLocaleStatus",
                     "checkUpdate"
                 ],
                 "system": [
@@ -50,6 +51,7 @@
                     "setSetting",
                     "setSettings",
                     "resetSettings",
+                    "syncLocale",
                     "installUpdate"
                 ],
                 "luci.proton-search-cache": [

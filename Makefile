@@ -12,7 +12,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-theme-proton2025
 # Дефолт для локальной сборки без тега; в CI перекрывается тегом релиза.
-PROTON_VERSION?=1.5.0
+PROTON_VERSION?=1.5.0.1
 PROTON_RELEASE?=1
 
 PKG_VERSION:=$(PROTON_VERSION)
@@ -31,7 +31,38 @@ define Package/$(PKG_NAME)/conffiles
 /etc/config/proton2025
 endef
 
+# luci.mk registers the main package during inclusion. Split the staged
+# htdocs tree before either package is assembled, leaving the source intact.
+PROTON_LOCALES:=de fr es pt
+PROTON_DICT_de:=DE-de
+PROTON_DICT_fr:=FR-fr
+PROTON_DICT_es:=ES-es
+PROTON_DICT_pt:=PT-pt
+
+define ProtonSplitLocales
+	rm -f $(foreach lang,$(PROTON_LOCALES),$(PKG_BUILD_DIR)/htdocs/luci-static/proton2025/i18n/$(PROTON_DICT_$(lang)).js)
+	echo '$(PROTON_VERSION)-r$(PROTON_RELEASE)' > $(PKG_BUILD_DIR)/htdocs/luci-static/proton2025/i18n/theme.version
+endef
+Hooks/Prepare/Post += ProtonSplitLocales
+
 include $(TOPDIR)/feeds/luci/luci.mk
+
+define ProtonLocalePackage
+define Package/luci-i18n-proton2025-$(1)
+	SECTION:=luci
+	CATEGORY:=LuCI
+	SUBMENU:=Translations
+	TITLE:=Proton2025 translation ($(1))
+	PKGARCH:=all
+	DEPENDS:=+luci-theme-proton2025
+endef
+
+define Package/luci-i18n-proton2025-$(1)/install
+	$$(INSTALL_DIR) $$(1)/www/luci-static/proton2025/i18n/packs
+	$$(INSTALL_DATA) $(CURDIR)/htdocs/luci-static/proton2025/i18n/$(PROTON_DICT_$(1)).js $$(1)/www/luci-static/proton2025/i18n/packs/
+	echo '$(PROTON_VERSION)-r$(PROTON_RELEASE)' > $$(1)/www/luci-static/proton2025/i18n/packs/$(1).version
+endef
+endef
 
 define Package/$(PKG_NAME)/postinst
 #!/bin/sh
@@ -115,3 +146,5 @@ exit 0
 endef
 
 # call BuildPackage - OpenWrt buildroot signature
+$(foreach lang,$(PROTON_LOCALES),$(eval $(call ProtonLocalePackage,$(lang))))
+$(foreach lang,$(PROTON_LOCALES),$(eval $(call BuildPackage,luci-i18n-proton2025-$(lang))))

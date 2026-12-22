@@ -7,7 +7,7 @@
 'use strict';
 
 import { cursor } from 'uci';
-import { popen, readfile, unlink } from 'fs';
+import { popen, readfile, unlink, stat } from 'fs';
 
 const CONFIG_NAME = 'proton2025';
 const SECTION_NAME = 'settings';
@@ -268,7 +268,7 @@ function detectPackageManager() {
 
 function getInstalledThemeVersion(packageManager) {
         if (packageManager == 'apk') {
-                return runCommand("apk info -v 2>/dev/null | sed -n 's/^" + THEME_PACKAGE + "-\\([0-9][0-9.]*\\)-r[0-9].*/\\1/p' | head -n1");
+                return runCommand("apk info -v 2>/dev/null | sed -n 's/^" + THEME_PACKAGE + "-\\([0-9][0-9._~rc-]*\\)-r[0-9].*/\\1/p' | head -n1");
         }
 
         if (packageManager == 'opkg') {
@@ -348,12 +348,14 @@ function normalizeVersion(version) {
         // the last part became NaN and no update was ever found on ipk systems.
         str = replace(str, /-r?[0-9]+$/, '');
 
-        return str;
+        return replace(str, /[~_]rc/, '-rc');
 }
 
 function compareVersions(currentVersion, latestVersion) {
-        const current = split(normalizeVersion(currentVersion), '.');
-        const latest = split(normalizeVersion(latestVersion), '.');
+        const currentParts = split(normalizeVersion(currentVersion), '-rc');
+        const latestParts = split(normalizeVersion(latestVersion), '-rc');
+        const current = split(currentParts[0], '.');
+        const latest = split(latestParts[0], '.');
 
         // All parts count: 1.4.4.1 is newer than 1.4.4.
         const parts = max(length(current), length(latest));
@@ -371,7 +373,14 @@ function compareVersions(currentVersion, latestVersion) {
                 }
         }
 
-        return 0;
+        // With identical numeric versions, stable follows every release candidate.
+        if (length(currentParts) != length(latestParts))
+                return length(currentParts) > 1 ? 1 : -1;
+        return +(latestParts[1] ?? 0) - +(currentParts[1] ?? 0);
+}
+
+function isPreview() {
+        return !!stat('/www/luci-static/proton2025/i18n/theme.preview');
 }
 
 function getVersion() {
@@ -401,13 +410,30 @@ function getVersion() {
 
         return {
                 success: true,
+                preview: isPreview(),
                 package_manager: packageManager,
                 current_version: currentNormalized,
                 release_url: RELEASE_PAGE_URL
         };
 }
 
+// Preview build numbers are unrelated to release versions. Never compare
+// them or replace a preview via the stable update channel.
+function previewUpdate(install) {
+        const result = getVersion();
+        result.preview = true;
+        result.update_available = false;
+        if (install) {
+                result.success = false;
+                result.error = 'Release updates are disabled on preview builds.';
+        }
+        return result;
+}
+
 function checkUpdate() {
+        if (isPreview())
+                return previewUpdate(false);
+
         const packageManager = detectPackageManager();
         const currentVersion = getInstalledThemeVersion(packageManager);
         const latest = fetchLatestRelease();
@@ -460,6 +486,9 @@ function checkUpdate() {
 }
 
 function installUpdate() {
+        if (isPreview())
+                return previewUpdate(true);
+
         const packageManager = detectPackageManager();
         const currentVersion = getInstalledThemeVersion(packageManager);
         const latest = fetchLatestRelease();
@@ -532,7 +561,9 @@ function installUpdate() {
                 ? '/tmp/luci-theme-proton2025-update.apk'
                 : '/tmp/luci-theme-proton2025-update.ipk';
 
-        const downloadResult = runCommand("rm -f '" + packagePath + "'; wget -qO '" + packagePath + "' --timeout=30 '" + asset.url + "' && echo ok || echo fail");
+        const downloadResult = runCommand("rm -f '" + packagePath + "'; " +
+                "(curl -fsSL --connect-timeout 8 --max-time 25 -o '" + packagePath + "' '" + asset.url + "' 2>/dev/null || " +
+                "wget -qO '" + packagePath + "' --timeout=30 '" + asset.url + "') && echo ok || echo fail");
 
         if (downloadResult != 'ok') {
                 return {
@@ -581,7 +612,7 @@ function installUpdate() {
         runCommand("rm -rf /tmp/luci-* /tmp/luci-indexcache /tmp/luci-modulecache");
 
         const installedVersion = normalizeVersion(getInstalledThemeVersion(packageManager));
-        const installSucceeded = installResult == 'ok' || compareVersions(installedVersion, latestVersion) <= 0;
+        const installSucceeded = installResult == 'ok' && length(installedVersion) > 0 && compareVersions(installedVersion, latestVersion) <= 0;
 
         return {
                 success: installSucceeded,
@@ -596,6 +627,29 @@ function installUpdate() {
         };
 }
 
+
+const localeFiles = { de: 'DE-de', es: 'ES-es', fr: 'FR-fr', pt: 'PT-pt' };
+
+function localeStatus(locale) {
+        if (type(locale) != 'string' || !match(locale, /^(de|fr|es|pt)$/))
+                return { state: 'unsupported' };
+
+        const dir = '/www/luci-static/proton2025/i18n/';
+        const version = trimOutput(readfile(dir + 'theme.version'));
+        const bytes = stat(dir + 'packs/' + localeFiles[locale] + '.js')?.size ?? 0;
+        if (bytes && length(version) && trimOutput(readfile(dir + 'packs/' + locale + '.version')) == version)
+                return { state: 'installed', version: version, bytes: bytes };
+
+        if (stat(dir + 'theme.preview'))
+                return { state: 'preview', version: version };
+
+        const path = '/tmp/proton2025-locale-' + locale + '.status';
+        const record = split(trimOutput(readfile(path)), ' ');
+        let state = record[0] == version ? record[1] : 'missing';
+        if ((state == 'downloading' || state == 'installing') && time() - (stat(path)?.mtime ?? 0) > 90)
+                state = 'timeout';
+        return { state: state, version: version };
+}
 
 // RPC method definitions
 const methods = {
@@ -629,6 +683,24 @@ const methods = {
         checkUpdate: {
                 call: function() {
                         return checkUpdate();
+                }
+        },
+        getLocaleStatus: {
+                args: { locale: '' },
+                call: function(req) {
+                        return localeStatus(req.args?.locale);
+                }
+        },
+        syncLocale: {
+                args: { locale: '' },
+                call: function(req) {
+                        const locale = req.args?.locale;
+                        const status = localeStatus(locale);
+                        if (status.state in [ 'unsupported', 'preview', 'installed', 'downloading', 'installing' ])
+                                return status;
+                        // Run outside rpcd so a slow GitHub connection cannot stall LuCI.
+                        runCommand("flock -x /tmp/proton2025-locale.lock sh /usr/libexec/proton2025-locale " + locale + " </dev/null >/dev/null 2>&1 &");
+                        return { state: 'queued' };
                 }
         },
         installUpdate: {

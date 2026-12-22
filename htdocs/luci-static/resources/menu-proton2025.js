@@ -2042,6 +2042,8 @@ return baseclass.extend({
   },
 
   applyDensity(density) {
+    const select = document.getElementById("proton-density-select");
+    if (select) select.value = density === "compact" ? "compact" : "comfortable";
     document.documentElement.classList.toggle(
       "proton-density-compact",
       density === "compact",

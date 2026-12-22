@@ -22,6 +22,8 @@
 set -e
 
 PKG_NAME="luci-theme-proton2025"
+I18N_PREFIX="luci-i18n-proton2025-"
+I18N_LOCALES="de fr es pt"
 THEME_NAME="proton2025"
 
 PKG_IS_APK=0
@@ -38,6 +40,20 @@ pkg_is_installed() {
     else
         opkg list-installed 2>/dev/null | grep -q "^${PKG_NAME} "
     fi
+}
+
+remove_i18n_packages() {
+    for locale in $I18N_LOCALES; do
+        pkg="${I18N_PREFIX}${locale}"
+        if [ "$PKG_IS_APK" -eq 1 ]; then
+            apk info -e "$pkg" >/dev/null 2>&1 || continue
+            apk del "$pkg"
+        else
+            opkg list-installed 2>/dev/null | grep -q "^${pkg} " || continue
+            opkg remove "$pkg"
+        fi
+        ok "Removed $pkg"
+    done
 }
 
 printf "\n"
@@ -88,6 +104,9 @@ if command -v uci >/dev/null 2>&1; then
 fi
 
 # Installed as a package: let the package manager do the work.
+info "Removing optional LuCI translation packages..."
+remove_i18n_packages
+
 if pkg_is_installed; then
     info "Removing package ${PKG_NAME}..."
     if [ "$PKG_IS_APK" -eq 1 ]; then

@@ -251,6 +251,25 @@
     ).catch(() => {});
   }
 
+  let localeRequest;
+  async function syncMissingLocale(manual = false) {
+    const locale = document.body?.dataset.protonMissingLocale;
+    if (!locale || document.body.dataset.protonPreview) return;
+    if (localeRequest) return localeRequest;
+    const key = "proton-" + locale + "-retry";
+    try {
+      if (!manual && Number(sessionStorage.getItem(key)) > Date.now()) return;
+      sessionStorage.setItem(key, String(Date.now() + 30000));
+    } catch {
+      // Private browsing may disable storage.
+    }
+    localeRequest = callSettingsRpc("syncLocale", { locale })
+      .then((response) => response?.result?.[1]?.state || "denied")
+      .catch(() => "offline")
+      .finally(() => { localeRequest = null; });
+    return localeRequest;
+  }
+
   async function syncFromUci() {
     if (syncInProgress || hasPendingChanges()) return;
     syncInProgress = true;
@@ -263,6 +282,7 @@
         return;
       }
 
+      syncMissingLocale();
       let updated = false;
 
       isSyncingFromUci = true;
@@ -324,6 +344,7 @@
   };
 
   window.protonSettingsSync = {
+    syncMissingLocale,
     syncFromUci: syncFromUci,
     saveToUci: saveToUci,
     flushPendingChanges: saveToUci,

@@ -1,0 +1,72 @@
+#!/bin/sh
+# Invoked by the authenticated settings RPC. No paths or URLs from the client.
+set -eu
+lang=${1:-}
+case "$lang" in
+    de) dict=DE-de ;;
+    fr) dict=FR-fr ;;
+    es) dict=ES-es ;;
+    pt) dict=PT-pt ;;
+    *) exit 1 ;;
+esac
+dir=/www/luci-static/proton2025/i18n
+[ -s "$dir/theme.version" ] || exit 0
+if [ -s "$dir/packs/$dict.js" ] && [ -s "$dir/packs/$lang.version" ] &&
+    [ "$(cat "$dir/theme.version")" = "$(cat "$dir/packs/$lang.version")" ]; then
+    exit 0
+fi
+[ ! -f "$dir/theme.preview" ] || exit 1
+version=$(cat "$dir/theme.version")
+echo "$version" | grep -Eq '^[0-9]+(\.[0-9]+)+([-~_]rc[0-9]+)?-r[0-9]+$' || exit 1
+# SDK versions use ~rc (opkg) and _rc (apk), GitHub tags use -rc.
+tag="v$(printf '%s' "${version%-r*}" | sed 's/[~_]rc/-rc/')"
+repo=ChesterGoodiny/luci-theme-proton2025
+pkg=luci-i18n-proton2025-$lang
+umask 077
+tmp=$(mktemp -d /tmp/proton-locale.XXXXXX)
+state=/tmp/proton2025-locale-$lang.status
+publish() {
+    printf '%s %s\n' "$version" "$1" > "$tmp/status"
+    mv -f "$tmp/status" "$state"
+}
+failure=metadata
+finish() {
+    [ -z "$failure" ] || publish "$failure"
+    rm -rf "$tmp"
+}
+trap finish EXIT
+publish downloading
+cd "$tmp"
+base="https://github.com/$repo/releases/download/$tag"
+fetch() {
+    if command -v curl >/dev/null 2>&1; then
+        curl -fsSL --connect-timeout 8 --max-time 25 -o "$1" "$base/$1" && return 0
+    fi
+    wget -qO "$1" --timeout=12 "$base/$1"
+}
+# Direct release assets work even when GitHub's anonymous API quota is exhausted.
+fetch SHA256SUMS
+if command -v apk >/dev/null 2>&1; then
+    file="$pkg-$version.apk"
+else
+    ipk_version=$(printf '%s' "${version%-r*}" | sed 's/~rc/.rc/')
+    file="${pkg}_${ipk_version}-${version##*-r}_all.ipk"
+fi
+failure=asset
+digest=$(awk -v name="$file" '$2 == name {print $1}' SHA256SUMS)
+echo "$digest" | grep -Eq '^[0-9a-f]{64}$' || exit 1
+failure=download
+fetch "$file"
+failure=checksum
+[ "$(sha256sum "$file" | cut -d' ' -f1)" = "$digest" ] || exit 1
+failure=changed
+[ "$(cat "$dir/theme.version")" = "$version" ] || exit 1
+failure=install
+publish installing
+case "$file" in
+    *.apk) apk add --allow-untrusted "$tmp/$file" ;;
+    *.ipk) opkg install "$tmp/$file" ;;
+esac
+[ -s "$dir/packs/$dict.js" ] && [ "$(cat "$dir/packs/$lang.version")" = "$version" ] || exit 1
+failure=
+rm -f "$state"

@@ -1,4 +1,5 @@
 window.ProtonTranslations = {
+  "Preview build. Install a new build manually.": "Wersja testowa. Zainstaluj nową wersję ręcznie.",
   "Services Monitor": "Monitor Usług",
   "Widget Settings": "Ustawienia Widżetów",
   "Widgets are unavailable": "Widżety są niedostępne",
@@ -9,8 +10,6 @@ window.ProtonTranslations = {
   Widgets: "Widżety",
   Features: "Funkcje",
   Tools: "Narzędzia",
-  "Activity Log": "Dziennik aktywności",
-  "No activity recorded yet.": "Nie zarejestrowano jeszcze żadnej aktywności.",
   Ready: "Gotowy",
   "Click ⚙ to add services": "Kliknij ⚙, aby dodać usługi",
   "My Services": "Moje Usługi",
@@ -130,6 +129,8 @@ window.ProtonTranslations = {
   "Tab outlines": "Obwódki kart",
   "Outline inactive tabs on LuCI pages":
     "Obrysowuj nieaktywne karty na stronach LuCI",
+  "Login page": "Strona logowania",
+  "Tabs and effects": "Karty i efekty",
   "Tab Style": "Styl kart",
   "Modern tabs": "Nowoczesne karty",
   "Classic LuCI tabs": "Klasyczne karty LuCI",
@@ -274,24 +275,6 @@ window.ProtonTranslations = {
   "Not indexed yet": "Jeszcze nie zindeksowano",
   "Search index updated successfully.":
     "Indeks wyszukiwania został pomyślnie zaktualizowany.",
-  "Route errors": "Błędy tras",
-  "Cache write errors": "Błędy zapisu pamięci podręcznej",
-  "Index issues": "Problemy z indeksowaniem",
-  "Preparing route list": "Przygotowywanie listy tras",
-  "Running now": "Trwa teraz",
-  "Routes queued": "Trasy w kolejce",
-  Details: "Szczegóły",
-  "Error details": "Szczegóły błędu",
-  "Indexed pages": "Zindeksowane strony",
-  "Cached index cleared.": "Wyczyszczono indeks z pamięci podręcznej.",
-  "Index run started.": "Indeksowanie rozpoczęte.",
-  "Index run canceled.": "Indeksowanie anulowane.",
-  "Index run failed.": "Indeksowanie nie powiodło się.",
-  "Index run failed before completion.":
-    "Indeksowanie nie powiodło się przed zakończeniem.",
-  "Index run completed with warnings.":
-    "Indeksowanie zakończone z ostrzeżeniami.",
-  "Index run completed.": "Indeksowanie zakończone.",
   "Search indexing is still running. Stay on this page until it finishes, or cancel indexing first.":
     "Indeksowanie wyszukiwania nadal trwa. Pozostań na tej stronie do jego zakończenia lub najpierw anuluj indeksowanie.",
   "Clear indexed search data? This removes cached search pages on the router until the next indexing run.":
