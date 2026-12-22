@@ -608,5 +608,18 @@ window.ProtonTranslations = {
   "Custom CSS": "Пользовательский CSS",
   "Apply CSS": "Применить CSS",
   "Clear": "Очистить",
-  "Optional CSS overrides stored in router configuration and included in backups.": "Дополнительные CSS-правила, сохраняемые в конфигурации роутера и резервных копиях."
+  "Optional CSS overrides stored in router configuration and included in backups.": "Дополнительные CSS-правила, сохраняемые в конфигурации роутера и резервных копиях.",
+  "Action": "Действие",
+  "Switch Theme Mode (Auto / Light / Dark)": "Переключить режим темы (Авто / Светлая / Тёмная)",
+  "Cycle theme appearance between Auto, Light, and Dark": "Переключить оформление между Авто, Светлой и Тёмной темой",
+  "Toggle Sidebar / Menu Layout": "Переключить боковую панель / макет меню",
+  "Collapse/expand the sidebar or switch between top and side menu": "Свернуть/развернуть боковую панель или сменить расположение меню",
+  "Toggle Compact UI Density": "Переключить компактную плотность интерфейса",
+  "Switch between Comfortable and Compact spacing": "Переключить между обычными и компактными отступами",
+  "Open Theme Settings": "Открыть настройки темы",
+  "Open Proton2025 appearance and layout settings": "Открыть настройки оформления и макета Proton2025",
+  "Rebuild Search Index": "Пересобрать индекс поиска",
+  "Open search index tools to rebuild or refresh cached entries": "Открыть инструменты индекса поиска для пересборки кэша",
+  "Reboot Router": "Перезагрузить роутер",
+  "Open System → Reboot page": "Открыть страницу System → Reboot"
 };

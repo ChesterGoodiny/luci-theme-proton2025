@@ -25,5 +25,18 @@ window.ProtonTranslations = {
   "Custom CSS": "Custom CSS",
   "Apply CSS": "Apply CSS",
   "Clear": "Clear",
-  "Optional CSS overrides stored in router configuration and included in backups.": "Optional CSS overrides stored in router configuration and included in backups."
+  "Optional CSS overrides stored in router configuration and included in backups.": "Optional CSS overrides stored in router configuration and included in backups.",
+  "Action": "Action",
+  "Switch Theme Mode (Auto / Light / Dark)": "Switch Theme Mode (Auto / Light / Dark)",
+  "Cycle theme appearance between Auto, Light, and Dark": "Cycle theme appearance between Auto, Light, and Dark",
+  "Toggle Sidebar / Menu Layout": "Toggle Sidebar / Menu Layout",
+  "Collapse/expand the sidebar or switch between top and side menu": "Collapse/expand the sidebar or switch between top and side menu",
+  "Toggle Compact UI Density": "Toggle Compact UI Density",
+  "Switch between Comfortable and Compact spacing": "Switch between Comfortable and Compact spacing",
+  "Open Theme Settings": "Open Theme Settings",
+  "Open Proton2025 appearance and layout settings": "Open Proton2025 appearance and layout settings",
+  "Rebuild Search Index": "Rebuild Search Index",
+  "Open search index tools to rebuild or refresh cached entries": "Open search index tools to rebuild or refresh cached entries",
+  "Reboot Router": "Reboot Router",
+  "Open System → Reboot page": "Open System → Reboot page"
 };
