@@ -76,6 +76,8 @@ return baseclass.extend({
             localStorage.getItem("proton-menu-mode") === "side"
               ? "side"
               : "top",
+          mobileBottomNav:
+            localStorage.getItem("proton-mobile-bottom-nav") !== "false",
           animations: localStorage.getItem("proton-animations") !== "false",
           transparency: localStorage.getItem("proton-transparency") !== "false",
           blurStrength: Math.max(
@@ -484,6 +486,23 @@ return baseclass.extend({
             </div>
           </div>
 
+          <div class="cbi-value">
+            <label class="cbi-value-title" for="proton-mobile-bottom-nav-check">${t(
+              "Mobile Bottom Bar",
+            )}</label>
+            <div class="cbi-value-field">
+              <div class="cbi-checkbox">
+                <input id="proton-mobile-bottom-nav-check" type="checkbox" ${
+                  settings.mobileBottomNav ? "checked" : ""
+                }>
+                <label for="proton-mobile-bottom-nav-check"></label>
+              </div>
+              <div class="cbi-value-description">${t(
+                "Show a fixed quick-navigation bar at the bottom of the screen on mobile devices.",
+              )}</div>
+            </div>
+          </div>
+
           </div>
 
           <div class="proton-tab-content" id="tab-features" role="tabpanel">
@@ -814,6 +833,22 @@ return baseclass.extend({
           const mode = e.target.value === "side" ? "side" : "top";
           localStorage.setItem("proton-menu-mode", mode);
           this.applyMenuMode(mode);
+        });
+
+        const mobileBottomNavCheck = document.getElementById(
+          "proton-mobile-bottom-nav-check",
+        );
+        mobileBottomNavCheck?.addEventListener("change", (e) => {
+          const enabled = !!e.target.checked;
+          localStorage.setItem(
+            "proton-mobile-bottom-nav",
+            enabled ? "true" : "false",
+          );
+          document.documentElement.classList.toggle(
+            "proton-no-bottom-nav",
+            !enabled,
+          );
+          window.dispatchEvent(new CustomEvent("proton-bottom-nav-changed"));
         });
 
         const zoomRange = document.getElementById("proton-zoom-range");
@@ -1526,6 +1561,7 @@ return baseclass.extend({
           "proton-page-width",
           "proton-menu-mode",
           "proton-menu-collapsed",
+          "proton-mobile-bottom-nav",
           "proton-animations",
           "proton-transparency",
           "proton-blur-strength",
@@ -1643,6 +1679,7 @@ return baseclass.extend({
                 "proton-page-width": "",
                 "proton-menu-mode": "top",
                 "proton-menu-collapsed": "false",
+                "proton-mobile-bottom-nav": "true",
                 "proton-custom-font": "true",
               };
 

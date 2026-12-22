@@ -2999,86 +2999,73 @@ table.assoclist td[data-title="RX Rate / TX Rate"i] {
 @media (max-width: 800px) {
 
     #cbi-wireless-wifi-device {
-        overflow-x: auto !important;
-        -webkit-overflow-scrolling: touch;
+        overflow-x: visible !important;
         position: relative;
     }
 
-    #cbi-wireless-wifi-device::before {
-        content: '';
-        position: absolute;
-        right: 0;
-        top: 50%;
-        margin-top: -20px;
-        display: block;
-        width: 38px;
-        height: 40px;
-        background: linear-gradient(270deg, var(--proton-accent) 0%, rgba(var(--proton-accent-rgb), 0.7) 100%);
-        backdrop-filter: blur(4px);
-        -webkit-backdrop-filter: blur(4px);
-        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M15 18l-6-6 6-6'/%3E%3C/svg%3E");
-        background-position: center left 10px;
-        background-repeat: no-repeat;
-        background-size: 20px;
-        border-radius: 20px 0 0 20px;
-        box-shadow: -4px 0 12px rgba(0, 0, 0, 0.15);
-        z-index: 100;
-        pointer-events: none;
-        animation: swipeHintPulse 4s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-        animation-delay: 1s;
-        opacity: 0;
-    }
-
-    @keyframes swipeHintPulse {
-        0% {
-            opacity: 0;
-            transform: translateX(20px);
-        }
-
-        10% {
-            opacity: 0.9;
-            transform: translateX(0);
-        }
-
-        25% {
-            transform: translateX(12px);
-            opacity: 0.8;
-        }
-
-        40% {
-            transform: translateX(0);
-            opacity: 0.9;
-        }
-
-        55% {
-            transform: translateX(12px);
-            opacity: 0.8;
-        }
-
-        70% {
-            transform: translateX(0);
-            opacity: 0.9;
-        }
-
-        85% {
-            opacity: 0.9;
-            transform: translateX(0);
-        }
-
-        99% {
-            opacity: 0;
-            transform: translateX(20px);
-        }
-
-        100% {
-            opacity: 0;
-            transform: translateX(20px);
-            visibility: hidden;
-        }
-    }
-
     #cbi-wireless-wifi-device>table.cbi-section-table {
-        min-width: 700px;
+        min-width: 0;
+        width: 100%;
+    }
+
+    #cbi-wireless tr[data-radio-device] {
+        padding: 12px;
+        gap: 10px 12px;
+    }
+
+    #cbi-wireless tr[data-radio-device] td[data-name="_stat"] {
+        flex: 1 1 140px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    #cbi-wireless tr[data-radio-device] td.cbi-section-actions {
+        flex: 1 0 100%;
+        margin-left: 0;
+        padding-top: 8px;
+        border-top: 1px solid var(--proton-border);
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    #cbi-wireless tr[data-section-id]:not([data-radio-device]) {
+        flex-wrap: wrap;
+        padding: 12px;
+        gap: 10px 12px;
+    }
+
+    #cbi-wireless tr[data-section-id]:not([data-radio-device]) td[data-name="_badge"] {
+        flex: 0 1 auto;
+        max-width: 100%;
+    }
+
+    #cbi-wireless tr[data-section-id]:not([data-radio-device]) td[data-name="_badge"] .ifacebadge {
+        max-width: 100%;
+        flex-wrap: wrap;
+    }
+
+    #cbi-wireless tr[data-section-id]:not([data-radio-device]) td[data-name="_stat"] {
+        flex: 1 1 180px;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    #cbi-wireless tr[data-section-id]:not([data-radio-device]) td.cbi-section-actions {
+        flex: 1 0 100%;
+        margin-left: 0;
+        padding-top: 8px;
+        border-top: 1px solid var(--proton-border);
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    #cbi-network-device table.cbi-section-table td,
+    #cbi-network-device table.cbi-section-table td .ifacebadge>span:not(.cbi-tooltip-container) {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-word;
     }
 }
 
@@ -11603,4 +11590,143 @@ html.proton-density-compact .cbi-button {
 
 html.proton-density-compact .proton-settings-card {
     padding: 14px;
+}
+
+/* ============================================================================
+   Mobile Bottom Navigation Bar & Responsive Table Cards
+   ============================================================================ */
+
+.proton-bottom-nav {
+    display: none;
+}
+
+@media (max-width: 800px) {
+    html:not(.proton-no-bottom-nav) .proton-bottom-nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 950;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        align-items: center;
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+        background: rgba(19, 25, 34, 0.94);
+        border-top: 1px solid var(--proton-border, rgba(255, 255, 255, 0.08));
+        backdrop-filter: blur(var(--proton-blur, 12px));
+        -webkit-backdrop-filter: blur(var(--proton-blur, 12px));
+    }
+
+    :root[data-theme="light"] html:not(.proton-no-bottom-nav) .proton-bottom-nav,
+    :root[data-theme="light"]:not(.proton-no-bottom-nav) .proton-bottom-nav {
+        background: rgba(255, 255, 255, 0.94);
+    }
+
+    html:not(.proton-no-bottom-nav) #maincontent {
+        padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+    }
+
+    html:not(.proton-no-bottom-nav) .proton-footer {
+        padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .proton-bottom-nav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        min-width: 0;
+        padding: 4px 2px;
+        border: 0;
+        background: transparent;
+        color: var(--proton-fg-secondary, #8b949e);
+        text-decoration: none;
+        font-size: 0.68rem;
+        line-height: 1.15;
+        cursor: pointer;
+    }
+
+    .proton-bottom-nav-item.active,
+    .proton-bottom-nav-item:active {
+        color: var(--proton-accent, #5e9eff);
+    }
+
+    .proton-bottom-nav-icon {
+        width: 20px;
+        height: 20px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .proton-bottom-nav-icon svg {
+        width: 20px;
+        height: 20px;
+    }
+
+    .proton-bottom-nav-label {
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+}
+
+@media (max-width: 640px) {
+    body:not([data-page="admin-status-overview"]):not([data-page="admin-system-package-manager"]) #maincontent .table:not(#cbi-wireless *):not(#cbi-network-interface *):not(#cbi-network-device *):not(#cbi-system-led *):not(#packages):has(.tr:not(.cbi-section-table-titles) > .td[data-title]) {
+        display: block;
+        width: 100%;
+    }
+
+    body:not([data-page="admin-status-overview"]):not([data-page="admin-system-package-manager"]) #maincontent .table:not(#cbi-wireless *):not(#cbi-network-interface *):not(#cbi-network-device *):not(#cbi-system-led *):not(#packages) > .tr.cbi-section-table-titles {
+        display: none;
+    }
+
+    body:not([data-page="admin-status-overview"]):not([data-page="admin-system-package-manager"]) #maincontent .table:not(#cbi-wireless *):not(#cbi-network-interface *):not(#cbi-network-device *):not(#cbi-system-led *):not(#packages) > .tr:not(.cbi-section-table-titles):has(> .td[data-title]) {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+        border: 1px solid var(--proton-border, rgba(255, 255, 255, 0.08));
+        border-radius: var(--proton-radius, 10px);
+        background: var(--proton-bg-secondary, rgba(255, 255, 255, 0.02));
+    }
+
+    body:not([data-page="admin-status-overview"]):not([data-page="admin-system-package-manager"]) #maincontent .table:not(#cbi-wireless *):not(#cbi-network-interface *):not(#cbi-network-device *):not(#cbi-system-led *):not(#packages) > .tr:not(.cbi-section-table-titles):has(> .td[data-title]) > .td[data-title] {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        width: 100% !important;
+        min-width: 0;
+        padding: 4px 0 !important;
+        border: 0 !important;
+        text-align: right;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    body:not([data-page="admin-status-overview"]):not([data-page="admin-system-package-manager"]) #maincontent .table:not(#cbi-wireless *):not(#cbi-network-interface *):not(#cbi-network-device *):not(#cbi-system-led *):not(#packages) > .tr:not(.cbi-section-table-titles):has(> .td[data-title]) > .td[data-title]::before {
+        content: attr(data-title);
+        flex: 0 0 auto;
+        max-width: 45%;
+        text-align: left;
+        font-weight: 500;
+        font-size: 0.78rem;
+        color: var(--proton-fg-secondary, #8b949e);
+    }
+
+    body:not([data-page="admin-status-overview"]):not([data-page="admin-system-package-manager"]) #maincontent .table:not(#cbi-wireless *):not(#cbi-network-interface *):not(#cbi-network-device *):not(#cbi-system-led *):not(#packages) > .tr:not(.cbi-section-table-titles):has(> .td[data-title]) > .td.cbi-section-actions {
+        justify-content: flex-end;
+        padding-top: 8px !important;
+        border-top: 1px solid var(--proton-border, rgba(255, 255, 255, 0.06)) !important;
+    }
+
+    body:not([data-page="admin-status-overview"]):not([data-page="admin-system-package-manager"]) #maincontent .table:not(#cbi-wireless *):not(#cbi-network-interface *):not(#cbi-network-device *):not(#cbi-system-led *):not(#packages) > .tr:not(.cbi-section-table-titles):has(> .td[data-title]) > .td.cbi-section-actions::before {
+        display: none;
+    }
 }

@@ -38,5 +38,15 @@ window.ProtonTranslations = {
   "Rebuild Search Index": "Rebuild Search Index",
   "Open search index tools to rebuild or refresh cached entries": "Open search index tools to rebuild or refresh cached entries",
   "Reboot Router": "Reboot Router",
-  "Open System → Reboot page": "Open System → Reboot page"
+  "Open System → Reboot page": "Open System → Reboot page",
+  "Mobile Bottom Bar": "Mobile Bottom Bar",
+  "Show a fixed quick-navigation bar at the bottom of the screen on mobile devices.": "Show a fixed quick-navigation bar at the bottom of the screen on mobile devices.",
+  "Overview": "Overview",
+  "Interfaces": "Interfaces",
+  "Wireless": "Wireless",
+  "Firewall": "Firewall",
+  "Routes": "Routes",
+  "System": "System",
+  "Menu": "Menu",
+  "Quick navigation": "Quick navigation"
 };
