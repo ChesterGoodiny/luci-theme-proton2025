@@ -58,9 +58,9 @@ define Package/luci-i18n-proton2025-$(1)
 endef
 
 define Package/luci-i18n-proton2025-$(1)/install
-	$$(INSTALL_DIR) $$(1)/www/luci-static/proton2025/i18n
-	$$(INSTALL_DATA) $(CURDIR)/htdocs/luci-static/proton2025/i18n/$(PROTON_DICT_$(1)).js $$(1)/www/luci-static/proton2025/i18n/
-	echo '$(PROTON_VERSION)-r$(PROTON_RELEASE)' > $$(1)/www/luci-static/proton2025/i18n/$(1).version
+	$$(INSTALL_DIR) $$(1)/www/luci-static/proton2025/i18n/packs
+	$$(INSTALL_DATA) $(CURDIR)/htdocs/luci-static/proton2025/i18n/$(PROTON_DICT_$(1)).js $$(1)/www/luci-static/proton2025/i18n/packs/
+	echo '$(PROTON_VERSION)-r$(PROTON_RELEASE)' > $$(1)/www/luci-static/proton2025/i18n/packs/$(1).version
 endef
 endef
 

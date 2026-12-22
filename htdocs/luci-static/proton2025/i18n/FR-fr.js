@@ -1,4 +1,5 @@
 window.ProtonTranslations = {
+  "Preview build. Install a new build manually.": "Version de test. Installez la nouvelle version manuellement.",
   "Language pack": "Pack de langue",
   "Installed": "Installé",
   "Services Monitor": "Moniteur de Services",

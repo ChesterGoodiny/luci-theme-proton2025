@@ -1,4 +1,5 @@
 window.ProtonTranslations = {
+  "Preview build. Install a new build manually.": "测试版本。请手动安装新版本。",
   "Services Monitor": "服务监控",
   "Widget Settings": "小部件设置",
   "Widgets are unavailable": "小组件不可用",

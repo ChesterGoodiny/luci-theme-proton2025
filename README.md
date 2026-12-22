@@ -92,6 +92,11 @@ matching packages together in Software. **Tools → Language pack** shows
 the active optional dictionary and any installation error. On release builds,
 **Retry** starts a new attempt immediately.
 
+Preview builds disable the stable updater. To migrate from an earlier preview,
+use the new ZIP installer so that all installed language packages move to
+`i18n/packs/`. Older releases such as 1.5.0 can then use their own bundled
+dictionaries without file conflicts. Keep a settings backup before switching.
+
 ## Updating
 
 Re-run the install command, or let the theme update itself from **System →

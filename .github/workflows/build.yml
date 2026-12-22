@@ -205,10 +205,14 @@ jobs:
           test "$(cat "$base/$i18n/theme.version")" = "$PACKAGE_VERSION-r$PACKAGE_RELEASE"
           for lang in "${locales[@]}"; do
             dict="${lang^^}-$lang.js"
-            dir="$RUNNER_TEMP/check/luci-i18n-proton2025-$lang$suffix/$i18n"
+            # Previous themes own i18n/$dict. No standalone package may claim it.
+            root="$RUNNER_TEMP/check/luci-i18n-proton2025-$lang$suffix/$i18n"
+            dir="$root/packs"
+            test ! -e "$root/$dict"
+            test ! -e "$base/$i18n/packs/$dict"
             test ! -e "$base/$i18n/$dict"
             test -s "$dir/$dict"
-            test "$(find "$dir" -name '*.js' | wc -l)" -eq 1
+            test "$(find "$root" -name '*.js' | wc -l)" -eq 1
             cmp "$base/$i18n/theme.version" "$dir/$lang.version"
           done
 

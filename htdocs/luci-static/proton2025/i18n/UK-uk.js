@@ -1,4 +1,5 @@
 window.ProtonTranslations = {
+  "Preview build. Install a new build manually.": "Тестова збірка. Установіть нову версію вручну.",
   "Services Monitor": "Моніторинг сервісів",
   "Widget Settings": "Налаштування віджетів",
   "Widgets are unavailable": "Віджети недоступні",

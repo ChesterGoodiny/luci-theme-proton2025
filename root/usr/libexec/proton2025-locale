@@ -11,8 +11,8 @@ case "$lang" in
 esac
 dir=/www/luci-static/proton2025/i18n
 [ -s "$dir/theme.version" ] || exit 0
-if [ -s "$dir/$dict.js" ] && [ -s "$dir/$lang.version" ] &&
-    [ "$(cat "$dir/theme.version")" = "$(cat "$dir/$lang.version")" ]; then
+if [ -s "$dir/packs/$dict.js" ] && [ -s "$dir/packs/$lang.version" ] &&
+    [ "$(cat "$dir/theme.version")" = "$(cat "$dir/packs/$lang.version")" ]; then
     exit 0
 fi
 [ ! -f "$dir/theme.preview" ] || exit 1
@@ -61,6 +61,6 @@ case "$file" in
     *.apk) apk add --allow-untrusted "$tmp/$file" ;;
     *.ipk) opkg install "$tmp/$file" ;;
 esac
-[ -s "$dir/$dict.js" ] && [ "$(cat "$dir/$lang.version")" = "$version" ] || exit 1
+[ -s "$dir/packs/$dict.js" ] && [ "$(cat "$dir/packs/$lang.version")" = "$version" ] || exit 1
 failure=
 rm -f "$state"

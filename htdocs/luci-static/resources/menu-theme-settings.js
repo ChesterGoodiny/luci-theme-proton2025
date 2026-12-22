@@ -1288,6 +1288,17 @@ return baseclass.extend({
           updateInstallButton.style.display = visible ? "" : "none";
         };
 
+        const showPreviewStatus = (payload) => {
+          if (!payload.preview) return false;
+          setUpdateInstallVisible(false);
+          updateCheckButton.style.display = "none";
+          updateLatest.parentElement.hidden = true;
+          updateReleaseLink.style.display = "";
+          updateCurrent.textContent = payload.current_version || "—";
+          setUpdateStatus(t("Preview build. Install a new build manually."), false);
+          return true;
+        };
+
         const loadInstalledThemeVersion = async () => {
           if (updateCurrent) {
             updateCurrent.textContent = t("Loading...");
@@ -1299,6 +1310,8 @@ return baseclass.extend({
             if (!payload) {
               throw new Error("Empty RPC response");
             }
+
+            if (showPreviewStatus(payload)) return;
 
             if (updateCurrent) {
               updateCurrent.textContent = payload.current_version || "—";
@@ -1332,6 +1345,8 @@ return baseclass.extend({
             if (!payload) {
               throw new Error("Empty RPC response");
             }
+
+            if (showPreviewStatus(payload)) return;
 
             if (updateCurrent) {
               updateCurrent.textContent =
@@ -1395,6 +1410,8 @@ return baseclass.extend({
             if (!payload) {
               throw new Error("Empty RPC response");
             }
+
+            if (showPreviewStatus(payload)) return;
 
             if (updateCurrent) {
               updateCurrent.textContent = payload.current_version || "—";

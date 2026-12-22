@@ -419,8 +419,9 @@ body {
 	if (__langBase in [ 'de', 'fr', 'es', 'pt' ]) {
 		let dir = '/www/luci-static/proton2025/i18n/';
 		let version = readfile(dir + 'theme.version');
+		__localeFile = 'packs/' + __localeFile;
 		if (!stat(dir + __localeFile + '.js')?.size ||
-		    (version && readfile(dir + __langBase + '.version') != version)) {
+		    (version && readfile(dir + 'packs/' + __langBase + '.version') != version)) {
 			__missingLocale = __langBase;
 			__localeFile = 'EN-en';
 		}
