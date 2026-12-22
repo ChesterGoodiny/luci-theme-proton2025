@@ -31,13 +31,15 @@ define Package/$(PKG_NAME)/conffiles
 /etc/config/proton2025
 endef
 
-include $(TOPDIR)/feeds/luci/luci.mk
-
-# Extend luci.mk's install recipe, preserving its paths and minification.
-define Package/$(PKG_NAME)/install +=
-	rm -f $(1)/www/luci-static/proton2025/i18n/DE-de.js
-	echo '$(PKG_VERSION)-r$(PKG_RELEASE)' > $(1)/www/luci-static/proton2025/i18n/theme.version
+# luci.mk registers the main package during inclusion. Split the staged
+# htdocs tree before either package is assembled, leaving the source intact.
+define ProtonSplitGerman
+	rm -f $(PKG_BUILD_DIR)/htdocs/luci-static/proton2025/i18n/DE-de.js
+	echo '$(PROTON_VERSION)-r$(PROTON_RELEASE)' > $(PKG_BUILD_DIR)/htdocs/luci-static/proton2025/i18n/theme.version
 endef
+Hooks/Prepare/Post += ProtonSplitGerman
+
+include $(TOPDIR)/feeds/luci/luci.mk
 
 define Package/luci-i18n-proton2025-de
 	SECTION:=luci
@@ -51,7 +53,7 @@ endef
 define Package/luci-i18n-proton2025-de/install
 	$(INSTALL_DIR) $(1)/www/luci-static/proton2025/i18n
 	$(INSTALL_DATA) $(CURDIR)/htdocs/luci-static/proton2025/i18n/DE-de.js $(1)/www/luci-static/proton2025/i18n/
-	echo '$(PKG_VERSION)-r$(PKG_RELEASE)' > $(1)/www/luci-static/proton2025/i18n/de.version
+	echo '$(PROTON_VERSION)-r$(PROTON_RELEASE)' > $(1)/www/luci-static/proton2025/i18n/de.version
 endef
 
 define Package/$(PKG_NAME)/postinst

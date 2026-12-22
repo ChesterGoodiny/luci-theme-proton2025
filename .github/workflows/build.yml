@@ -159,12 +159,19 @@ jobs:
       - name: Check package contents
         run: |
           cd "$GITHUB_WORKSPACE/dist/${{ matrix.package_format }}"
+          set -ex
           format="${{ matrix.package_format }}"
           theme=(luci-theme-proton2025*."$format")
           locale=(luci-i18n-proton2025-de*."$format")
           test "${#theme[@]}" -eq 1 && test -f "$theme"
           test "${#locale[@]}" -eq 1 && test -f "$locale"
-          test "${theme#luci-theme-proton2025}" = "${locale#luci-i18n-proton2025-de}"
+          if [ "$format" = ipk ]; then
+            # LuCI omits the revision on the theme IPK. Standard packages keep it.
+            test "$theme" = "luci-theme-proton2025_${PACKAGE_VERSION}_all.ipk"
+            test "$locale" = "luci-i18n-proton2025-de_${PACKAGE_VERSION}-${PACKAGE_RELEASE}_all.ipk"
+          else
+            test "${theme#luci-theme-proton2025}" = "${locale#luci-i18n-proton2025-de}"
+          fi
           for package in "$theme" "$locale"; do
             dest="$RUNNER_TEMP/check/$package"
             mkdir -p "$dest"
