@@ -84,7 +84,7 @@ These contributions shipped in earlier releases and remain part of the project's
 - #131 — Add mobile navigation and improve responsive tables (@cergo666)
 - #132 — Add appearance presets, spacing, blur and custom CSS (@cergo666)
 - #134 — Calculate free disk space across different units (@BalderSKY)
-- #135 — Integrate the release candidate and fix quick action translations (@ChesterGoodiny)
+- #135 — Integrate appearance, search and mobile navigation changes and fix quick action translations (@ChesterGoodiny)
 
 ---
 
