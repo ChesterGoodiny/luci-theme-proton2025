@@ -8,5 +8,22 @@ window.ProtonTranslations = {
   "Disk space": "Disk space",
   "free": "free",
   "used": "used",
-  "/": "/"
+  "/": "/",
+  "Theme Preset": "Theme Preset",
+  "Select preset…": "Select preset…",
+  "Proton Default": "Proton Default",
+  "Dark Minimal": "Dark Minimal",
+  "Frosted Light": "Frosted Light",
+  "Compact Pro": "Compact Pro",
+  "Quickly apply a curated combination of mode, accent, density, and blur.": "Quickly apply a curated combination of mode, accent, density, and blur.",
+  "Blur Strength": "Blur Strength",
+  "Adjust backdrop blur intensity for translucent panels and modals (0–24 px).": "Adjust backdrop blur intensity for translucent panels and modals (0–24 px).",
+  "UI Density": "UI Density",
+  "Comfortable": "Comfortable",
+  "Compact": "Compact",
+  "Control spacing inside tables, cards, and form rows.": "Control spacing inside tables, cards, and form rows.",
+  "Custom CSS": "Custom CSS",
+  "Apply CSS": "Apply CSS",
+  "Clear": "Clear",
+  "Optional CSS overrides stored in router configuration and included in backups.": "Optional CSS overrides stored in router configuration and included in backups."
 };

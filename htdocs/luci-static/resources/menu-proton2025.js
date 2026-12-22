@@ -322,6 +322,9 @@ return baseclass.extend({
       menuMode: this.getMenuMode(),
       animations: localStorage.getItem("proton-animations") !== "false",
       transparency: localStorage.getItem("proton-transparency") !== "false",
+      blurStrength: localStorage.getItem("proton-blur-strength") || "12",
+      density: localStorage.getItem("proton-density") || "comfortable",
+      customCss: localStorage.getItem("proton-custom-css") || "",
       logHighlight: localStorage.getItem("proton-log-highlight") !== "false",
       customFont: localStorage.getItem("proton-custom-font") !== "false",
     };
@@ -1586,6 +1589,9 @@ return baseclass.extend({
     this.applyMenuMode(settings.menuMode);
     this.applyAnimations(settings.animations);
     this.applyTransparency(settings.transparency);
+    this.applyBlurStrength(settings.blurStrength);
+    this.applyDensity(settings.density);
+    this.applyCustomCss(settings.customCss);
     this.applyCustomFont(settings.customFont);
   },
 
@@ -1898,6 +1904,31 @@ return baseclass.extend({
     } else {
       document.documentElement.classList.remove("proton-transparency");
     }
+  },
+
+  applyBlurStrength(value) {
+    const num = parseInt(value, 10);
+    const clamped = isNaN(num) ? 12 : Math.max(0, Math.min(24, num));
+    document.documentElement.style.setProperty("--proton-blur", clamped + "px");
+  },
+
+  applyDensity(density) {
+    document.documentElement.classList.toggle(
+      "proton-density-compact",
+      density === "compact",
+    );
+  },
+
+  applyCustomCss(css) {
+    const safe =
+      typeof css === "string" ? css.replace(/<\/style/gi, "") : "";
+    let el = document.getElementById("proton-custom-css");
+    if (!el && document.head) {
+      el = document.createElement("style");
+      el.id = "proton-custom-css";
+      document.head.appendChild(el);
+    }
+    if (el) el.textContent = safe;
   },
 
   applyCustomFont(enabled) {

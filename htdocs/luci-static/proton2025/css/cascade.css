@@ -539,8 +539,8 @@ a:active {
 #menubar {
     min-height: 64px;
     background: rgba(15, 20, 25, 0.95);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(var(--proton-blur, 12px));
+    -webkit-backdrop-filter: blur(var(--proton-blur, 12px));
     border-bottom: 1px solid var(--proton-border);
     box-shadow: var(--proton-shadow-sm);
     position: sticky;
@@ -771,8 +771,8 @@ html.proton-width-animating #maincontent {
     overflow-y: auto;
     overscroll-behavior: contain;
     background: rgba(20, 25, 35, 0.98);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(var(--proton-blur, 12px));
+    -webkit-backdrop-filter: blur(var(--proton-blur, 12px));
     border: 1px solid var(--proton-border);
     border-top: 2px solid var(--proton-accent);
     border-radius: var(--proton-radius);
@@ -1315,8 +1315,8 @@ body>.luci {
     padding: 24px 32px;
     text-align: center;
     background: var(--proton-bg-secondary);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(var(--proton-blur, 12px));
+    -webkit-backdrop-filter: blur(var(--proton-blur, 12px));
     border-top: 1px solid var(--proton-border);
     color: var(--proton-muted);
     font-size: 12px;
@@ -4136,8 +4136,8 @@ html.proton-tabs-proton #packages .cbi-tabmenu li.active a {
     background: rgba(24, 27, 34, 0.96);
     border: 1px solid var(--proton-border);
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(var(--proton-blur, 12px));
+    -webkit-backdrop-filter: blur(var(--proton-blur, 12px));
 }
 
 .alert-message.proton-alert-floating {
@@ -9059,8 +9059,8 @@ body.modal-overlay-active #modal_overlay {
     border-radius: calc(var(--proton-radius) + 4px);
     background: rgba(24, 27, 34, 0.96);
     box-shadow: 0 18px 42px rgba(0, 0, 0, 0.24);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(var(--proton-blur, 12px));
+    -webkit-backdrop-filter: blur(var(--proton-blur, 12px));
     opacity: 0;
     transform: translateY(-10px);
     pointer-events: none;
@@ -9325,8 +9325,8 @@ body.modal-overlay-active #modal_overlay {
 
 .proton-transparency #menubar {
     background: rgb(15 20 25 / 15%) !important;
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(var(--proton-blur, 12px));
+    -webkit-backdrop-filter: blur(var(--proton-blur, 12px));
 }
 
 :root[data-theme="light"].proton-transparency #menubar {
@@ -9462,8 +9462,8 @@ body.login-page {
 
 .login-card {
     background: var(--proton-bg-secondary);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(var(--proton-blur, 12px));
+    -webkit-backdrop-filter: blur(var(--proton-blur, 12px));
     border: 1px solid var(--proton-border);
     border-radius: var(--proton-radius-lg);
     padding: 40px 36px;
@@ -11554,4 +11554,41 @@ html body #maincontent #view .table .tr button[data-proton-system-action]::befor
         margin-bottom: 10px;
         font-size: 0.78rem;
     }
+}
+
+/* ============================================================================
+   Compact UI Density & Custom CSS Field
+   ============================================================================ */
+
+.proton-custom-css-input {
+    width: 100%;
+    min-height: 92px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    resize: vertical;
+}
+
+html.proton-density-compact .cbi-section {
+    padding: 12px 14px;
+    margin-bottom: 12px;
+}
+
+html.proton-density-compact .cbi-value {
+    padding: 6px 0;
+}
+
+html.proton-density-compact .table .td,
+html.proton-density-compact .table .th {
+    padding: 6px 10px;
+}
+
+html.proton-density-compact .btn,
+html.proton-density-compact .cbi-button {
+    padding: 5px 11px;
+    font-size: 0.8125rem;
+}
+
+html.proton-density-compact .proton-settings-card {
+    padding: 14px;
 }
