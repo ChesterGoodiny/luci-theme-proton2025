@@ -1214,7 +1214,7 @@ return baseclass.extend({
           const retry = document.getElementById("proton-locale-retry");
           const missing = document.body.dataset.protonMissingLocale;
           const errors = {
-            metadata: "Cannot reach the GitHub release. Check connectivity or API limits.",
+            metadata: "Cannot download release checksums. Check connectivity.",
             asset: "Package or SHA-256 digest unavailable.",
             download: "Download failed. Check connectivity.",
             checksum: "Checksum mismatch. Package rejected.",

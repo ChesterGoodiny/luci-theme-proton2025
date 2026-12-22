@@ -277,6 +277,14 @@ jobs:
         run: |
           ls -lah dist
           test "$(find dist -type f | wc -l)" -eq 10
+          cd dist
+          # GitHub replaces ~ with a dot. Fix the asset name before hashing.
+          for file in *~rc*.ipk; do
+            [ -f "$file" ] || continue
+            mv -- "$file" "${file/~rc/.rc}"
+          done
+          sha256sum *.ipk *.apk > SHA256SUMS
+          sha256sum -c SHA256SUMS
 
       # The release text was the install instructions only, so the changes of
       # every release had to be pasted from CHANGELOG.md by hand. Take the

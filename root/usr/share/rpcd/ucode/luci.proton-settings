@@ -561,7 +561,9 @@ function installUpdate() {
                 ? '/tmp/luci-theme-proton2025-update.apk'
                 : '/tmp/luci-theme-proton2025-update.ipk';
 
-        const downloadResult = runCommand("rm -f '" + packagePath + "'; wget -qO '" + packagePath + "' --timeout=30 '" + asset.url + "' && echo ok || echo fail");
+        const downloadResult = runCommand("rm -f '" + packagePath + "'; " +
+                "(curl -fsSL --connect-timeout 8 --max-time 25 -o '" + packagePath + "' '" + asset.url + "' 2>/dev/null || " +
+                "wget -qO '" + packagePath + "' --timeout=30 '" + asset.url + "') && echo ok || echo fail");
 
         if (downloadResult != 'ok') {
                 return {
