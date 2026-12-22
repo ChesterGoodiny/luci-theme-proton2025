@@ -636,10 +636,14 @@ const methods = {
                         return checkUpdate();
                 }
         },
-        syncGerman: {
-                call: function() {
+        syncLocale: {
+                args: { locale: '' },
+                call: function(req) {
+                        const locale = req.args?.locale;
+                        if (type(locale) != 'string' || !match(locale, /^(de|fr|es|pt)$/))
+                                return { queued: false };
                         // Run outside rpcd so a slow GitHub connection cannot stall LuCI.
-                        runCommand("flock -n /tmp/proton2025-locale.lock sh /usr/libexec/proton2025-locale </dev/null >/dev/null 2>&1 &");
+                        runCommand("flock -n /tmp/proton2025-locale.lock sh /usr/libexec/proton2025-locale " + locale + " </dev/null >/dev/null 2>&1 &");
                         return { queued: true };
                 }
         },

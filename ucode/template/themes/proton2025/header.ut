@@ -415,13 +415,15 @@ body {
 		zh: 'ZH-zh'
 	};
 	let __localeFile = __localeMap[__rawLang] || __localeMap[__langBase] || 'EN-en';
-	let __needGerman = false;
-	if (__localeFile == 'DE-de') {
+	let __missingLocale = '';
+	if (__langBase in [ 'de', 'fr', 'es', 'pt' ]) {
 		let dir = '/www/luci-static/proton2025/i18n/';
 		let version = readfile(dir + 'theme.version');
-		__needGerman = !stat(dir + 'DE-de.js') || (version && readfile(dir + 'de.version') != version);
-		if (__needGerman)
+		if (!stat(dir + __localeFile + '.js') ||
+		    (version && readfile(dir + __langBase + '.version') != version)) {
+			__missingLocale = __langBase;
 			__localeFile = 'EN-en';
+		}
 	}
 -%}
 <script src="{{ media }}/js/translations.js?v={{ __pv }}" defer></script>
@@ -713,7 +715,7 @@ body {
 {% endif %}
 </head>
 {% let __page = length(ctx.path) ? join('-', ctx.path) : join('-', ctx.request_path); %}
-<body class="lang_{{ dispatcher.lang }}" data-page="{{ entityencode(__page, true) }}"{% if (__needGerman): %} data-proton-missing-locale="de"{% endif %}>
+<body class="lang_{{ dispatcher.lang }}" data-page="{{ entityencode(__page, true) }}"{% if (__missingLocale): %} data-proton-missing-locale="{{ __missingLocale }}"{% endif %}>
 
 <p class="skiplink">
 <span id="skiplink1"><a href="#navigation">{{ _('Skip to navigation') }}</a></span>

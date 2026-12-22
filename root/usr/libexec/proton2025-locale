@@ -1,10 +1,18 @@
 #!/bin/sh
 # Invoked by the authenticated settings RPC. No paths or URLs from the client.
 set -eu
+lang=${1:-}
+case "$lang" in
+    de) dict=DE-de ;;
+    fr) dict=FR-fr ;;
+    es) dict=ES-es ;;
+    pt) dict=PT-pt ;;
+    *) exit 1 ;;
+esac
 dir=/www/luci-static/proton2025/i18n
 [ -s "$dir/theme.version" ] || exit 0
-if [ -s "$dir/DE-de.js" ] && [ -s "$dir/de.version" ] &&
-    [ "$(cat "$dir/theme.version")" = "$(cat "$dir/de.version")" ]; then
+if [ -s "$dir/$dict.js" ] && [ -s "$dir/$lang.version" ] &&
+    [ "$(cat "$dir/theme.version")" = "$(cat "$dir/$lang.version")" ]; then
     exit 0
 fi
 version=$(cat "$dir/theme.version")
@@ -12,7 +20,7 @@ echo "$version" | grep -Eq '^[0-9]+(\.[0-9]+)+([-~_]rc[0-9]+)?-r[0-9]+$' || exit
 # SDK versions use ~rc (opkg) and _rc (apk), GitHub tags use -rc.
 tag="v$(printf '%s' "${version%-r*}" | sed 's/[~_]rc/-rc/')"
 repo=ChesterGoodiny/luci-theme-proton2025
-pkg=luci-i18n-proton2025-de
+pkg=luci-i18n-proton2025-$lang
 umask 077
 tmp=$(mktemp -d /tmp/proton-locale.XXXXXX)
 trap 'rm -rf "$tmp"' EXIT

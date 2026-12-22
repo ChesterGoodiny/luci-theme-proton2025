@@ -329,12 +329,15 @@ install_package() {
 
     ok "Package installed"
 
-    # Auto is resolved by LuCI after login. Older releases include German.
-    case "$(uci -q get luci.main.lang 2>/dev/null || true)" in
-        de|de-*|de_*)
+    # Auto is resolved by LuCI after login.
+    local lang
+    lang=$(uci -q get luci.main.lang 2>/dev/null || true)
+    lang=${lang%%[-_]*}
+    case "$lang" in
+        de|fr|es|pt)
             if [ -f /usr/libexec/proton2025-locale ]; then
-                info "Installing the matching German translation..."
-                sh /usr/libexec/proton2025-locale || warn "German unavailable; using English"
+                info "Installing the matching translation ($lang)..."
+                sh /usr/libexec/proton2025-locale "$lang" || warn "Translation unavailable; using English"
             fi
             ;;
     esac

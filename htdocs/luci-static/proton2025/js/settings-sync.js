@@ -252,8 +252,9 @@
   }
 
   function syncMissingLocale() {
-    if (document.body?.dataset.protonMissingLocale !== "de") return;
-    const key = "proton-de-retry";
+    const locale = document.body?.dataset.protonMissingLocale;
+    if (!locale) return;
+    const key = "proton-" + locale + "-retry";
     try {
       if (Number(sessionStorage.getItem(key)) > Date.now()) return;
       sessionStorage.setItem(key, String(Date.now() + 300000));
@@ -261,7 +262,7 @@
       // Storage can be disabled. The router also serializes package downloads.
     }
     delete document.body.dataset.protonMissingLocale;
-    callSettingsRpc("syncGerman", {}).catch(() => {});
+    callSettingsRpc("syncLocale", { locale }).catch(() => {});
   }
 
   async function syncFromUci() {

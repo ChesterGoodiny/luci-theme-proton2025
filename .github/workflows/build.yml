@@ -117,6 +117,9 @@ jobs:
           cat >> .config << 'CONFIG_END'
           CONFIG_PACKAGE_luci-theme-proton2025=m
           CONFIG_PACKAGE_luci-i18n-proton2025-de=m
+          CONFIG_PACKAGE_luci-i18n-proton2025-es=m
+          CONFIG_PACKAGE_luci-i18n-proton2025-fr=m
+          CONFIG_PACKAGE_luci-i18n-proton2025-pt=m
           CONFIG_END
 
           if [ "$PACKAGE_FORMAT" = "apk" ]; then
@@ -137,9 +140,9 @@ jobs:
 
           mkdir -p "$GITHUB_WORKSPACE/dist/$PACKAGE_FORMAT"
           if [ "$PACKAGE_FORMAT" = "apk" ]; then
-            find bin/packages -type f \( -name "luci-theme-proton2025-*.apk" -o -name "luci-i18n-proton2025-de-*.apk" \) -print > "$RUNNER_TEMP/package-files.txt"
+            find bin/packages -type f \( -name "luci-theme-proton2025-*.apk" -o -name "luci-i18n-proton2025-*.apk" \) -print > "$RUNNER_TEMP/package-files.txt"
           else
-            find bin/packages -type f \( -name "luci-theme-proton2025_*.ipk" -o -name "luci-i18n-proton2025-de_*.ipk" \) -print > "$RUNNER_TEMP/package-files.txt"
+            find bin/packages -type f \( -name "luci-theme-proton2025_*.ipk" -o -name "luci-i18n-proton2025-*.ipk" \) -print > "$RUNNER_TEMP/package-files.txt"
           fi
 
           if [ ! -s "$RUNNER_TEMP/package-files.txt" ]; then
@@ -162,17 +165,19 @@ jobs:
           set -ex
           format="${{ matrix.package_format }}"
           theme=(luci-theme-proton2025*."$format")
-          locale=(luci-i18n-proton2025-de*."$format")
-          test "${#theme[@]}" -eq 1 && test -f "$theme"
-          test "${#locale[@]}" -eq 1 && test -f "$locale"
+          test "${#theme[@]}" -eq 1
+          test -f "$theme"
+          locales=(de es fr pt)
+          packages=(luci-i18n-proton2025-*."$format")
+          test "${#packages[@]}" -eq "${#locales[@]}"
           if [ "$format" = ipk ]; then
-            # LuCI omits the revision on the theme IPK. Standard packages keep it.
             test "$theme" = "luci-theme-proton2025_${PACKAGE_VERSION}_all.ipk"
-            test "$locale" = "luci-i18n-proton2025-de_${PACKAGE_VERSION}-${PACKAGE_RELEASE}_all.ipk"
+            suffix="_${PACKAGE_VERSION}-${PACKAGE_RELEASE}_all.ipk"
           else
-            test "${theme#luci-theme-proton2025}" = "${locale#luci-i18n-proton2025-de}"
+            suffix="-${PACKAGE_VERSION}-r${PACKAGE_RELEASE}.apk"
+            test "$theme" = "luci-theme-proton2025$suffix"
           fi
-          for package in "$theme" "$locale"; do
+          for package in "$theme" "${packages[@]}"; do
             dest="$RUNNER_TEMP/check/$package"
             mkdir -p "$dest"
             if [ "$format" = ipk ]; then
@@ -188,17 +193,20 @@ jobs:
           done
           base="$RUNNER_TEMP/check/$theme"
           i18n=www/luci-static/proton2025/i18n
-          de="$RUNNER_TEMP/check/$locale/$i18n"
           test -s "$base/www/luci-static/proton2025/js/package-upload.js"
           test -s "$base/usr/libexec/proton2025-locale"
-          test ! -e "$base/$i18n/DE-de.js"
-          for lang in EN-en RU-ru UK-uk ZH-zh ZH-tw ES-es FR-fr IT-it PL-pl PT-pt; do
+          for lang in EN-en RU-ru UK-uk ZH-zh ZH-tw IT-it PL-pl; do
             test -s "$base/$i18n/$lang.js"
           done
-          test -s "$de/DE-de.js"
-          test "$(find "$de" -name '*.js' | wc -l)" -eq 1
-          cmp "$base/$i18n/theme.version" "$de/de.version"
-          test "$(cat "$de/de.version")" = "$PACKAGE_VERSION-r$PACKAGE_RELEASE"
+          test "$(cat "$base/$i18n/theme.version")" = "$PACKAGE_VERSION-r$PACKAGE_RELEASE"
+          for lang in "${locales[@]}"; do
+            dict="${lang^^}-$lang.js"
+            dir="$RUNNER_TEMP/check/luci-i18n-proton2025-$lang$suffix/$i18n"
+            test ! -e "$base/$i18n/$dict"
+            test -s "$dir/$dict"
+            test "$(find "$dir" -name '*.js' | wc -l)" -eq 1
+            cmp "$base/$i18n/theme.version" "$dir/$lang.version"
+          done
 
       - name: Upload ${{ matrix.package_format }} artifact
         uses: actions/upload-artifact@v7
@@ -231,7 +239,7 @@ jobs:
       - name: Show release files
         run: |
           ls -lah dist
-          test "$(find dist -type f | wc -l)" -eq 4
+          test "$(find dist -type f | wc -l)" -eq 10
 
       # The release text was the install instructions only, so the changes of
       # every release had to be pasted from CHANGELOG.md by hand. Take the
@@ -312,8 +320,8 @@ jobs:
 
           To install by hand, take the exact file name from the assets below:
           `.apk` if `command -v apk` prints a path, `.ipk` otherwise.
-          For German LuCI, install the theme first. The matching
-          `luci-i18n-proton2025-de` package is downloaded automatically after login.
+          Install the theme first. German, Spanish, French and Portuguese use separate
+          `luci-i18n-proton2025-*` packages. LuCI fetches the active one after login.
           Other languages are included in the main theme package.
           INSTALL_END
           } > "$NOTES"
