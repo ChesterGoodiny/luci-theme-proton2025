@@ -16,7 +16,7 @@ const scriptPath = path.join(
   "package-manager-header.js"
 );
 
-function loadUpdateDisk() {
+function loadInternals() {
   const source = fs.readFileSync(scriptPath, "utf8");
   const marker = "\n})();";
   const index = source.lastIndexOf(marker);
@@ -24,7 +24,7 @@ function loadUpdateDisk() {
 
   const instrumented =
     source.slice(0, index) +
-    "\n  globalThis.__updateDiskForTest = updateDisk;" +
+    "\n  globalThis.__internalsForTest = { updateDisk, patchFsCounter, TAB_COUNTS };" +
     source.slice(index);
 
   const document = {
@@ -50,11 +50,11 @@ function loadUpdateDisk() {
   context.globalThis = context;
   vm.createContext(context);
   vm.runInContext(instrumented, context);
-  return context.__updateDiskForTest;
+  return context.__internalsForTest;
 }
 
 function renderDiskTitle(title) {
-  const updateDisk = loadUpdateDisk();
+  const { updateDisk } = loadInternals();
   const pill = {
     title: "",
     querySelector() { return null; }
@@ -95,4 +95,50 @@ test("never renders negative free space", () => {
 
   assert.equal(result.label.innerHTML, "<b>0.00 GiB</b> free");
   assert.equal(result.pct.textContent, "200%");
+});
+
+async function countTabs(available, installed) {
+  const { patchFsCounter, TAB_COUNTS } = loadInternals();
+  const replies = { "list-available": available, "list-installed": installed };
+  const fsModule = { exec_direct: async (cmd, args) => replies[args[0]] };
+  patchFsCounter(fsModule);
+
+  await fsModule.exec_direct("/usr/libexec/package-manager-call", ["list-available"]);
+  await fsModule.exec_direct("/usr/libexec/package-manager-call", ["list-installed"]);
+  await new Promise(setImmediate);
+  return { ...TAB_COUNTS };
+}
+
+test("counts packages from apk JSON lists", async () => {
+  const available = [
+    { name: "curl", version: "8.17.0-r1" },
+    { name: "dnsmasq", version: "2.91-r3" },
+    { name: "htop", version: "3.4.1-r1" },
+    // LuCI shows no update when only the commit hash differs
+    { name: "luci-base", version: "26.100.1~b1b1b1b" },
+    { name: "luci-i18n-base-ru", version: "26.1" }
+  ];
+  const installed = [
+    { name: "curl", version: "8.16.0-r2", status: ["installed"] },
+    { name: "dnsmasq", version: "2.91-r3", status: ["installed"] },
+    { name: "luci-base", version: "26.100.1~a9a9a9a", status: ["installed"] },
+    { name: "removed", version: "1.0-r1", status: [] },
+    { name: "luci-i18n-base-ru", version: "26.1", status: ["installed"] }
+  ];
+
+  assert.deepEqual(
+    await countTabs(JSON.stringify(available, null, 2) + "\n", JSON.stringify(installed) + "\n"),
+    { available: 4, installed: 3, updates: 1 }
+  );
+});
+
+test("counts packages from opkg stanzas", async () => {
+  const available = "Package: curl\nVersion: 8.12.1-r1\n\nPackage: htop\nVersion: 3.4.1-r1\n\n";
+  const installed = "Package: curl\nVersion: 8.9.0-r1\nStatus: install user installed\n\n";
+
+  assert.deepEqual(await countTabs(available, installed), { available: 2, installed: 1, updates: 1 });
+});
+
+test("shows zero counts for a broken apk JSON list", async () => {
+  assert.deepEqual(await countTabs("[{", "[]"), { available: 0, installed: 0, updates: 0 });
 });
