@@ -1,6 +1,6 @@
 # luci-theme-proton2025
 
-English is built in. LuCI downloads the selected translation and its search vocabulary together.
+English is built in. Optional language packages include the matching search vocabulary.
 
 A dark LuCI theme for OpenWrt 23.05+ (ucode) with an optional light mode, a
 built-in page search and theme settings inside the LuCI UI.
@@ -78,26 +78,21 @@ Chinese (zh-cn), Traditional Chinese (zh-tw) and Russian (ru). For offline use,
 install the matching language package alongside the theme. Russian keyboard layout
 correction and transliteration work even without the Russian package.
 
-The installer fetches the selected translation from the same GitHub release.
-With **Auto**, after a language change or after an upgrade, the first signed-in
-page requests the matching package in the background if needed. This requires
-theme update permissions. Reload the page after installation. If the package
-or its SHA-256 digest is unavailable, the theme uses English. For offline use,
-install the theme first, then the translation of the same version and format.
+The installer installs the theme only. When the selected LuCI translation is
+missing or outdated, Proton2025 asks before downloading and installing it
+from the matching GitHub release. **Install** applies to this request only.
+**Later** hides the prompt for this tab session. **Don't ask again** hides it
+for that language in this browser. You can still open **Tools → Language pack**
+to install or retry. Theme update permissions are required. Reload after installation.
+Until then, the theme uses English.
 
-**Test builds.** Extract the trusted Actions ZIP for your package manager in
-an empty directory on the router. Run `sh install-preview.sh` there to verify
-the files and install the theme with the configured language. With LuCI Auto,
-specify the desired package, for example `sh install-preview.sh fr`. Preview
-builds never request a translation from a release. You can also upload the
-matching packages together in Software. **Tools → Language pack** shows
-the active optional dictionary and any installation error. On release builds,
-**Retry** starts a new attempt immediately.
-
-Preview builds disable the stable updater. To migrate from an earlier preview,
-use the new ZIP installer so that all installed language packages move to
-`i18n/packs/`. Older releases such as 1.5.0 can then use their own bundled
-dictionaries without file conflicts. Keep a settings backup before switching.
+**Test builds.** Extract the trusted Actions ZIP in an empty directory on
+the router. Run `sh install-preview.sh` to verify the files and install only
+the theme. To include a translation, pass its code explicitly, for example
+`sh install-preview.sh fr`. Preview builds never download language packages.
+When migrating from older previews, update any other installed translations
+manually from the same ZIP before reverting to a release with bundled dictionaries.
+Back up your settings before switching.
 
 ## Updating
 

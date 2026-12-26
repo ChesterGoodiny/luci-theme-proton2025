@@ -693,14 +693,17 @@ const methods = {
                 }
         },
         syncLocale: {
-                args: { locale: '' },
+                args: { locale: '', confirmed: false },
                 call: function(req) {
+                        // Reject legacy clients that request a download on page load.
+                        if (req.args?.confirmed !== true)
+                                return { state: 'confirmation_required' };
                         const locale = req.args?.locale;
                         const status = localeStatus(locale);
                         if (status.state in [ 'unsupported', 'preview', 'installed', 'downloading', 'installing' ])
                                 return status;
                         // Run outside rpcd so a slow GitHub connection cannot stall LuCI.
-                        runCommand("flock -x /tmp/proton2025-locale.lock sh /usr/libexec/proton2025-locale " + locale + " </dev/null >/dev/null 2>&1 &");
+                        runCommand("flock -x /tmp/proton2025-locale.lock sh /usr/libexec/proton2025-locale --confirmed " + locale + " </dev/null >/dev/null 2>&1 &");
                         return { state: 'queued' };
                 }
         },

@@ -11967,3 +11967,31 @@ html.proton-density-compact .proton-settings-card {
         display: none;
     }
 }
+
+#proton-language-dialog {
+    box-sizing: border-box;
+    width: min(28rem, 92vw);
+    padding: 1.25rem;
+    margin: auto;
+    border: 1px solid var(--proton-border);
+    border-radius: var(--proton-radius);
+    background: var(--proton-card-solid);
+    color: var(--proton-fg);
+    box-shadow: var(--proton-shadow-lg);
+}
+
+#proton-language-dialog::backdrop {
+    background: rgb(0 0 0 / 45%);
+}
+
+#proton-language-dialog p {
+    margin: .75rem 0 1rem;
+    overflow-wrap: anywhere;
+}
+
+#proton-language-dialog > div {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: .5rem;
+}

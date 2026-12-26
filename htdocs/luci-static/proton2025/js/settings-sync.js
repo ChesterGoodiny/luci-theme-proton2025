@@ -251,23 +251,86 @@
     ).catch(() => {});
   }
 
-  let localeRequest;
-  async function syncMissingLocale(manual = false) {
+  let localeOffered = false;
+  function offerLocale(manual = false) {
     const locale = document.body?.dataset.protonMissingLocale;
-    if (!locale || document.body.dataset.protonPreview) return;
-    if (localeRequest) return localeRequest;
-    const key = "proton-" + locale + "-retry";
-    try {
-      if (!manual && Number(sessionStorage.getItem(key)) > Date.now()) return;
-      sessionStorage.setItem(key, String(Date.now() + 30000));
-    } catch {
-      // Private browsing may disable storage.
+    if (!locale || document.body.dataset.protonPreview ||
+        document.getElementById("proton-language-dialog")) return;
+
+    const key = "proton-language-dismiss-" + locale;
+    if (!manual) {
+      if (localeOffered) return;
+      try {
+        if (localStorage.getItem(key) || sessionStorage.getItem(key)) return;
+      } catch { /* Storage is optional. */ }
     }
-    localeRequest = callSettingsRpc("syncLocale", { locale })
-      .then((response) => response?.result?.[1]?.state || "denied")
-      .catch(() => "offline")
-      .finally(() => { localeRequest = null; });
-    return localeRequest;
+    localeOffered = true;
+    const dialog = document.createElement("dialog");
+    if (!dialog.showModal) return;
+    dialog.id = "proton-language-dialog";
+    dialog.setAttribute("aria-labelledby", "proton-language-title");
+    dialog.setAttribute("aria-describedby", "proton-language-message");
+    const title = document.createElement("strong");
+    title.id = "proton-language-title";
+    let language = locale.toUpperCase();
+    try {
+      language = new Intl.DisplayNames([locale], { type: "language" }).of(locale);
+    } catch { /* Keep the language code on older browsers. */ }
+    title.textContent = "Proton2025 · " + language;
+    const message = document.createElement("p");
+    message.id = "proton-language-message";
+    message.setAttribute("role", "status");
+    message.textContent = "Download and install luci-i18n-proton2025-" + locale +
+      " from GitHub on this router? You can keep using English.";
+    const actions = document.createElement("div");
+    dialog.append(title, message, actions);
+
+    function button(label, handler, primary = false) {
+      const el = document.createElement("button");
+      el.type = "button";
+      el.className = "cbi-button" + (primary ? " cbi-button-action" : "");
+      el.textContent = typeof window._ === "function" ? window._(label) : label;
+      el.onclick = handler;
+      actions.append(el);
+      return el;
+    }
+    function dismiss(permanent) {
+      try {
+        (permanent ? localStorage : sessionStorage).setItem(key, "1");
+      } catch { /* Still dismiss for this page. */ }
+      dialog.close();
+    }
+    dialog.onclose = () => dialog.remove();
+    dialog.oncancel = (e) => {
+      e.preventDefault();
+      dismiss(false);
+    };
+    button("Don't ask again", () => dismiss(true));
+    button("Later", () => dismiss(false)).autofocus = true;
+    button("Install", async () => {
+      actions.replaceChildren();
+      button("Close", () => dismiss(false)).focus();
+      message.textContent = "Installing…";
+      try {
+        const response = await callSettingsRpc("syncLocale", { locale, confirmed: true });
+        let state = response?.result?.[1]?.state;
+        for (let i = 0; i < 45 && dialog.open &&
+            ["queued", "downloading", "installing", "missing"].includes(state); i++) {
+          await new Promise(resolve => setTimeout(resolve, 2000));
+          if (!dialog.open) return;
+          const status = await callSettingsRpc("getLocaleStatus", { locale });
+          state = status?.result?.[1]?.state;
+        }
+        if (state === "installed") {
+          message.textContent = "Language pack installed. Reload to apply.";
+          button("Reload", () => window.location.reload(), true);
+          return;
+        }
+      } catch { /* Do not retry an installation without another click. */ }
+      message.textContent = "Installation not confirmed. Check Tools → Language pack.";
+    }, true);
+    document.body.append(dialog);
+    dialog.showModal();
   }
 
   async function syncFromUci() {
@@ -282,7 +345,7 @@
         return;
       }
 
-      syncMissingLocale();
+      offerLocale();
       let updated = false;
 
       isSyncingFromUci = true;
@@ -344,7 +407,7 @@
   };
 
   window.protonSettingsSync = {
-    syncMissingLocale,
+    offerLocale,
     syncFromUci: syncFromUci,
     saveToUci: saveToUci,
     flushPendingChanges: saveToUci,

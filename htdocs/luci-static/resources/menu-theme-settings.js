@@ -1242,8 +1242,10 @@ return baseclass.extend({
                 (missing ? " · " + t("Reload to apply") : ""));
             } else if (state === "preview") {
               render(t("Test build. Install %s from the same ZIP.").replace("%s", "luci-i18n-proton2025-" + locale) + " " + t("Using English."));
-            } else if (attempt < 45 && (["downloading", "installing"].includes(state) ||
-                       (state === "missing" && attempt < 3))) {
+            } else if (state === "missing") {
+              retry.textContent = t("Install");
+              render(t("Using English."), !!missing);
+            } else if (attempt < 45 && ["downloading", "installing"].includes(state)) {
               render(state === "installing" ? t("Installing…") : t("Checking…"));
               timer = setTimeout(() => refresh(attempt + 1), 2000);
             } else {
@@ -1251,15 +1253,11 @@ return baseclass.extend({
                 (missing ? " " + t("Using English.") : ""), !!missing);
             }
           };
-          retry.addEventListener("click", async () => {
+          retry.addEventListener("click", () => {
             clearTimeout(timer);
-            render(t("Checking…"));
-            const state = await window.protonSettingsSync?.syncMissingLocale(true);
-            if (errors[state]) {
-              render(errors[state] + " " + t("Using English."), true);
-              return;
-            }
-            timer = setTimeout(() => refresh(), 750);
+            window.protonSettingsSync?.offerLocale(true);
+            document.getElementById("proton-language-dialog")
+              ?.addEventListener("close", () => refresh(), { once: true });
           });
           refresh();
         }

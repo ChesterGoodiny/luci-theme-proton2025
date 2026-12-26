@@ -261,6 +261,11 @@ jobs:
           if [ "${{ matrix.package_format }}" = apk ]; then pm=apk; else pm=opkg; fi
           printf '%s\n' '#!/bin/sh' 'printf "%s\n" "$@" > "$RUNNER_TEMP/selection"' > "$mock/$pm"
           chmod +x "$mock/$pm"
+          printf '%s\n' '#!/bin/sh' 'echo ru' > "$mock/uci"
+          chmod +x "$mock/uci"
+          PATH="$mock:$PATH" sh install-preview.sh
+          grep -q 'luci-theme-proton2025' "$RUNNER_TEMP/selection"
+          if grep -q 'luci-i18n-' "$RUNNER_TEMP/selection"; then exit 1; fi
           for lang in de es fr pt_BR uk it pl zh zh_CN zh-TW zh_HK zh-Hant-TW zh-Hans en ru ru_RU; do
             PATH="$mock:$PATH" sh install-preview.sh "$lang"
             grep -q 'luci-theme-proton2025' "$RUNNER_TEMP/selection"
@@ -367,7 +372,7 @@ jobs:
           To install by hand, take the exact file name from the assets below:
           `.apk` if `command -v apk` prints a path, `.ipk` otherwise.
           Install the theme first. English is bundled.
-          LuCI fetches the selected language package after login for other languages.
+          After login, confirm the optional language package in LuCI to install it.
           INSTALL_END
             fi
           } > "$NOTES"

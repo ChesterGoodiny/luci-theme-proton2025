@@ -44,3 +44,53 @@ for (const file of packs) {
       assert.ok(Array.isArray(words) && words.length && words.every(w => w.trim()));
   });
 }
+
+test("optional packages require consent even with cached clients", () => {
+  const source = file => fs.readFileSync(path.join(root, file), "utf8");
+  const rpc = source("root/usr/share/rpcd/ucode/luci.proton-settings");
+  const method = rpc.slice(rpc.indexOf("syncLocale: {"), rpc.indexOf("installUpdate: {"));
+  const guard = method.indexOf("req.args?.confirmed !== true");
+  assert.ok(guard >= 0 && guard < method.indexOf("runCommand("));
+  assert.match(method, /proton2025-locale --confirmed /);
+  assert.doesNotMatch(source("install.sh"), /proton2025-locale|luci-i18n-proton2025/);
+  assert.doesNotMatch(source("tests/install-preview.sh"), /luci\.main\.lang/);
+});
+
+test("opening, dismissing and reopening the language offer never install a package", async () => {
+  const js = fs.readFileSync(path.join(dir, "../js/settings-sync.js"), "utf8");
+  const offer = js.slice(js.indexOf("let localeOffered"), js.indexOf("async function syncFromUci"));
+  const calls = [];
+  const buttons = new Map();
+  const storage = () => {
+    const saved = new Map();
+    return { getItem: k => saved.get(k), setItem: (k, v) => saved.set(k, v) };
+  };
+  const element = () => ({
+    append(el) { if (el.type === "button") buttons.set(el.textContent, el); },
+    showModal() {}, close() {}, focus() {}, setAttribute() {}, replaceChildren() {}
+  });
+  const context = {
+    window: {}, localStorage: storage(), sessionStorage: storage(),
+    document: {
+      body: { dataset: { protonMissingLocale: "ru" }, append() {} },
+      getElementById: () => null, createElement: element
+    },
+    callSettingsRpc: async (method, args) => {
+      calls.push([method, args.locale, args.confirmed]);
+      return { result: [0, { state: "installed" }] };
+    }
+  };
+  const open = manual => vm.runInNewContext(offer + "offerLocale(" + manual + ")", { ...context });
+  for (const action of ["Later", "Don't ask again"]) {
+    open(true);
+    buttons.get(action).onclick();
+    buttons.clear();
+    open(false);
+    assert.equal(buttons.size, 0);
+    context.sessionStorage = storage();
+  }
+  open(true);
+  assert.deepEqual(calls, []);
+  await buttons.get("Install").onclick();
+  assert.deepEqual(calls, [["syncLocale", "ru", true]]);
+});

@@ -2,7 +2,7 @@
 # Unpack a trusted Actions ZIP on the router. Run: sh install-preview.sh [fr]
 set -eu
 cd "$(dirname "$0")"
-lang=${1:-$(uci -q get luci.main.lang || true)}
+lang=${1:-}
 lang=$(printf '%s' "$lang" | tr 'A-Z_' 'a-z-')
 case "$lang" in
     zh-tw|zh-tw-*|zh-hk|zh-hk-*|zh-mo|zh-mo-*|zh-hant|zh-hant-*) lang=zh-tw ;;
@@ -18,20 +18,16 @@ fi
 sha256sum -c SHA256SUMS
 set -- ./luci-theme-proton2025*."$ext"
 [ "$#" -eq 1 ] && [ -f "$1" ] || exit 1
+# Never infer consent from LuCI settings or previously installed packages.
 case "$lang" in
-    auto|'') echo "LuCI Auto: pass the language code explicitly (for example uk or zh-tw) for an optional translation." ;;
-esac
-# Upgrade every installed translation as well as the active one. Older
-# previews stored dictionaries at paths also owned by pre-split themes.
-dir=/www/luci-static/proton2025/i18n
-for code in de es fr pt ru uk it pl zh-cn zh-tw; do
-    if [ "$code" = "$lang" ] || [ -f "$dir/$code.version" ] || [ -f "$dir/packs/$code.version" ]; then
-        for pack in luci-i18n-proton2025-"$code"*."$ext"; do
+    auto|en|'') echo "Installing the theme only. Pass a language code to include a translation." ;;
+    de|es|fr|pt|ru|uk|it|pl|zh-cn|zh-tw)
+        for pack in luci-i18n-proton2025-"$lang"[_-][0-9]*."$ext"; do
             [ -f "$pack" ] || exit 1
             set -- "$@" "./$pack"
-        done
-    fi
-done
+        done ;;
+    *) echo "Unsupported language: $lang" >&2; exit 1 ;;
+esac
 for file do
     cut -c 67- SHA256SUMS | grep -Fxq "${file#./}" || exit 1
 done
