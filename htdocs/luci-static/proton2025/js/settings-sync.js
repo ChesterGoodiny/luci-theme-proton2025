@@ -269,27 +269,38 @@
     if (!dialog.showModal) return;
     dialog.id = "proton-language-dialog";
     dialog.setAttribute("aria-labelledby", "proton-language-title");
-    dialog.setAttribute("aria-describedby", "proton-language-message");
+    dialog.setAttribute("aria-describedby", "proton-language-package proton-language-message");
+    const [name, question, never, later, install, close, pending, done, reload, failed] =
+      window.protonLocalePrompts?.[locale] || [
+        locale.toUpperCase(),
+        "Download the translation from GitHub and install it on this router? Otherwise the theme will stay in English.",
+        "Don't ask again", "Later", "Install", "Close", "Installing translation…",
+        "Translation installed. Reload the page to apply it.", "Reload page",
+        "Installation not confirmed. Check the language pack status in theme settings."
+      ];
+    dialog.lang = window.protonLocalePrompts?.[locale] ? locale : "en";
+    const heading = document.createElement("div");
+    heading.className = "proton-language-heading";
     const title = document.createElement("strong");
     title.id = "proton-language-title";
-    let language = locale.toUpperCase();
-    try {
-      language = new Intl.DisplayNames([locale], { type: "language" }).of(locale);
-    } catch { /* Keep the language code on older browsers. */ }
-    title.textContent = "Proton2025 · " + language;
+    title.textContent = name;
+    const pack = document.createElement("small");
+    pack.id = "proton-language-package";
+    pack.textContent = "luci-i18n-proton2025-" + locale;
+    heading.append(title, pack);
     const message = document.createElement("p");
     message.id = "proton-language-message";
     message.setAttribute("role", "status");
-    message.textContent = "Download and install luci-i18n-proton2025-" + locale +
-      " from GitHub on this router? You can keep using English.";
+    message.textContent = question;
     const actions = document.createElement("div");
-    dialog.append(title, message, actions);
+    actions.className = "proton-language-actions";
+    dialog.append(heading, message, actions);
 
     function button(label, handler, primary = false) {
       const el = document.createElement("button");
       el.type = "button";
-      el.className = "cbi-button" + (primary ? " cbi-button-action" : "");
-      el.textContent = typeof window._ === "function" ? window._(label) : label;
+      if (primary) el.className = "proton-language-primary";
+      el.textContent = label;
       el.onclick = handler;
       actions.append(el);
       return el;
@@ -305,12 +316,12 @@
       e.preventDefault();
       dismiss(false);
     };
-    button("Don't ask again", () => dismiss(true));
-    button("Later", () => dismiss(false)).autofocus = true;
-    button("Install", async () => {
+    button(never, () => dismiss(true)).className = "proton-language-never";
+    button(later, () => dismiss(false)).autofocus = true;
+    button(install, async () => {
       actions.replaceChildren();
-      button("Close", () => dismiss(false)).focus();
-      message.textContent = "Installing…";
+      button(close, () => dismiss(false)).focus();
+      message.textContent = pending;
       try {
         const response = await callSettingsRpc("syncLocale", { locale, confirmed: true });
         let state = response?.result?.[1]?.state;
@@ -322,12 +333,12 @@
           state = status?.result?.[1]?.state;
         }
         if (state === "installed") {
-          message.textContent = "Language pack installed. Reload to apply.";
-          button("Reload", () => window.location.reload(), true);
+          message.textContent = done;
+          button(reload, () => window.location.reload(), true);
           return;
         }
       } catch { /* Do not retry an installation without another click. */ }
-      message.textContent = "Installation not confirmed. Check Tools → Language pack.";
+      message.textContent = failed;
     }, true);
     document.body.append(dialog);
     dialog.showModal();

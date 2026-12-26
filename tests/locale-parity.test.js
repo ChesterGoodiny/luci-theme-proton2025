@@ -56,6 +56,21 @@ test("optional packages require consent even with cached clients", () => {
   assert.doesNotMatch(source("tests/install-preview.sh"), /luci\.main\.lang/);
 });
 
+test("every optional language has a complete consent dialog before installation", () => {
+  const window = {};
+  const source = fs.readFileSync(path.join(dir, "../js/locale-prompt.js"), "utf8");
+  vm.runInNewContext(source, { window }, { timeout: 1000 });
+  const locales = makefile.match(/^PROTON_LOCALES:=(.+)$/m)[1].trim().split(/\s+/);
+  assert.deepEqual(keys(window.protonLocalePrompts), locales.sort());
+  for (const [locale, strings] of Object.entries(window.protonLocalePrompts)) {
+    assert.equal(strings.length, 10, locale);
+    assert.ok(strings.every(text => typeof text === "string" && text.trim()), locale);
+    assert.match(strings[1], /GitHub/, locale);
+  }
+  const header = fs.readFileSync(path.join(root, "ucode/template/themes/proton2025/header.ut"), "utf8");
+  assert.match(header, /js\/locale-prompt\.js[^]*js\/settings-sync\.js/);
+});
+
 test("opening, dismissing and reopening the language offer never install a package", async () => {
   const js = fs.readFileSync(path.join(dir, "../js/settings-sync.js"), "utf8");
   const offer = js.slice(js.indexOf("let localeOffered"), js.indexOf("async function syncFromUci"));

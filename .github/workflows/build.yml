@@ -219,6 +219,7 @@ jobs:
           base="$RUNNER_TEMP/check/$theme"
           i18n=www/luci-static/proton2025/i18n
           test -s "$base/www/luci-static/proton2025/js/package-upload.js"
+          test -s "$base/www/luci-static/proton2025/js/locale-prompt.js"
           test -s "$base/usr/libexec/proton2025-locale"
           display_version=$(printf '%s' "$PACKAGE_VERSION" | sed 's/[~_]rc/-rc/')
           for template in header footer sysauth; do
