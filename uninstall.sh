@@ -76,7 +76,7 @@ fi
 info "Switching to default theme..."
 if command -v uci >/dev/null 2>&1; then
     # Откатываем запись только если активна именно наша тема (issue #75).
-    if uci -q get luci.main.mediaurlbase 2>/dev/null | grep -q "/luci-static/$THEME_NAME"; then
+    if uci -q get luci.main.mediaurlbase 2>/dev/null | grep -Eq '^/luci-static/proton2025/?$'; then
         if [ -d "/www/luci-static/bootstrap" ]; then
             uci set luci.main.mediaurlbase="/luci-static/bootstrap"
         elif [ -d "/www/luci-static/openwrt2020" ]; then
@@ -94,7 +94,7 @@ fi
 
 info "Removing theme from LuCI registry..."
 if command -v uci >/dev/null 2>&1; then
-    if uci -q get luci.themes.Proton2025 2>/dev/null | grep -q "/luci-static/$THEME_NAME"; then
+    if uci -q get luci.themes.Proton2025 2>/dev/null | grep -Eq '^/luci-static/proton2025/?$'; then
         uci -q delete luci.themes.Proton2025 >/dev/null 2>&1 || true
         uci commit luci
         ok "Theme removed from registry"
@@ -151,6 +151,7 @@ ok "Removed uci-defaults"
 # Remove RPC module and ACL
 rm -f "/usr/share/rpcd/ucode/luci.proton-temp"
 rm -f "/usr/share/rpcd/ucode/luci.proton-system"
+rm -f "/usr/share/rpcd/ucode/luci.proton-packages"
 rm -f "/usr/share/rpcd/ucode/luci.proton-settings"
 rm -f "/usr/share/rpcd/ucode/luci.proton-search-cache"
 rm -f "/usr/share/rpcd/acl.d/luci-theme-proton2025.json"

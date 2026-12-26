@@ -190,6 +190,18 @@ jobs:
             suffix="-${PACKAGE_VERSION}-r${PACKAGE_RELEASE}.apk"
             test "$theme" = "luci-theme-proton2025$suffix"
           fi
+          # Verify the packaged hook, not just its definition in the Makefile.
+          hook="$RUNNER_TEMP/proton-removal"
+          if [ "$format" = ipk ]; then
+            tar -xzOf "$theme" ./control.tar.gz | tar -xzO ./postrm > "$hook"
+            sh -n "$hook"
+            sh "$GITHUB_WORKSPACE/tests/check-removal.sh" "$hook"
+          else
+            "$SDK_DIR/staging_dir/host/bin/apk" adbdump "$theme" > "$hook"
+            grep -Fq 'post-deinstall' "$hook"
+          fi
+          grep -Fq 'uci -q delete luci.themes.Proton2025' "$hook"
+          grep -Fq 'proton_luci_changed' "$hook"
           for package in "$theme" "${packages[@]}"; do
             dest="$RUNNER_TEMP/check/$package"
             mkdir -p "$dest"
