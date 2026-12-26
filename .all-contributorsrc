@@ -73,6 +73,13 @@
       "avatar_url": "https://avatars.githubusercontent.com/u/176767717",
       "profile": "https://github.com/BalderSKY",
       "contributions": ["code", "test"]
+    },
+    {
+      "login": "SanzarRehman",
+      "name": "SanzarRehman",
+      "avatar_url": "https://avatars.githubusercontent.com/u/47343673",
+      "profile": "https://github.com/SanzarRehman",
+      "contributions": ["code"]
     }
   ]
 }

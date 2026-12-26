@@ -311,6 +311,7 @@ Copyright 2025-2026 ChesterGoodiny.
     <tr>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/228peace"><img src="https://avatars.githubusercontent.com/u/36070060?s=100" width="100px;" alt="228peace"/><br /><sub><b>228peace</b></sub></a><br /><a href="https://github.com/ChesterGoodiny/luci-theme-proton2025/commits?author=228peace" title="Code">💻</a> <a href="https://github.com/ChesterGoodiny/luci-theme-proton2025/pull/116" title="Translation">🌍</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/BalderSKY"><img src="https://avatars.githubusercontent.com/u/176767717?s=100" width="100px;" alt="BalderSKY"/><br /><sub><b>BalderSKY</b></sub></a><br /><a href="https://github.com/ChesterGoodiny/luci-theme-proton2025/commits?author=BalderSKY" title="Code">💻</a> <a href="https://github.com/ChesterGoodiny/luci-theme-proton2025/pull/134/files" title="Tests">⚠️</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/SanzarRehman"><img src="https://avatars.githubusercontent.com/u/47343673?s=100" width="100px;" alt="SanzarRehman"/><br /><sub><b>SanzarRehman</b></sub></a><br /><a href="https://github.com/ChesterGoodiny/luci-theme-proton2025/commits?author=SanzarRehman" title="Code">💻</a></td>
     </tr>
   </tbody>
 </table>
