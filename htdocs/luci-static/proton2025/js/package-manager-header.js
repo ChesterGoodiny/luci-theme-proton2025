@@ -523,8 +523,8 @@
     return c.charCodeAt(0) + 256;
   }
 
-  // Копия compareVersion() из view-скрипта — счётчик «Обновления» обязан
-  // совпадать с тем, что реально покажет таблица.
+  // Копия compareVersion() из view-скрипта (OpenWrt до 25.12, opkg) — счётчик
+  // «Обновления» обязан совпадать с тем, что реально покажет таблица.
   function compareVersion(val, ref) {
     let vi = 0, ri = 0;
     const isdigit = { 0: 1, 1: 1, 2: 1, 3: 1, 4: 1, 5: 1, 6: 1, 7: 1, 8: 1, 9: 1 };
@@ -553,11 +553,39 @@
     return 0;
   }
 
-  // Разбор станз opkg/apk (те же правила, что parseList во view: значение
+  // То же для OpenWrt 25.12+ (apk): view сравнивает только числа, без суффиксов.
+  function compareApkVersion(val, ref) {
+    const nums = function (v) { return (v || "").split(/[^0-9]+/).filter(Boolean).map(Number); };
+    const v = nums(val), r = nums(ref);
+    for (let i = 0; i < Math.max(v.length, r.length); i++) {
+      const diff = (v[i] || 0) - (r[i] || 0);
+      if (diff) return diff;
+    }
+    return 0;
+  }
+
+  // OpenWrt 25.12+: apk query --format json отдаёт массив объектов
+  // (как parseApkQueryJson() во view-скрипте).
+  function parsePkgJson(text) {
+    const dest = { pkgs: {}, apk: true };
+    let list;
+    try { list = JSON.parse(text); } catch (e) { return dest; }
+    if (!Array.isArray(list)) return dest;
+    list.forEach(function (item) {
+      if (!item || !item.name) return;
+      const pkg = { name: item.name, version: item.version };
+      if (Array.isArray(item.status) && item.status.indexOf("installed") !== -1) pkg.installed = true;
+      dest.pkgs[pkg.name] = pkg;
+    });
+    return dest;
+  }
+
+  // Разбор станз opkg (те же правила, что parseList во view: значение
   // «Package:» начинает новую станзу, пустая строка — коммитит её).
   function parsePkgStanzas(text) {
     const dest = { pkgs: {} };
     if (typeof text !== "string" || !text) return dest;
+    if (text.trim().charAt(0) === "[") return parsePkgJson(text);
 
     const re = /([^\n]*)\n/g;
     let pkg = null, key = null, val = null, m;
@@ -623,12 +651,13 @@
     }
 
     if (inst) {
+      const compare = inst.apk ? compareApkVersion : compareVersion;
       for (const name in inst.pkgs) {
         const pkg = inst.pkgs[name];
         if (!pkg || !pkg.installed || !visible(name)) continue;
         installedCount++;
         const ap = avail && avail.pkgs[name];
-        if (ap && compareVersion(ap.version, pkg.version) > 0) updatesCount++;
+        if (ap && compare(ap.version, pkg.version) > 0) updatesCount++;
       }
     }
 
