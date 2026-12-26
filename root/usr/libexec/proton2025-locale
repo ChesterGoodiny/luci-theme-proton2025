@@ -1,7 +1,8 @@
 #!/bin/sh
 # Invoked by the authenticated settings RPC. No paths or URLs from the client.
 set -eu
-lang=${1:-}
+[ "${1:-}" = "--confirmed" ] || exit 1
+lang=${2:-}
 case "$lang" in
     de) dict=DE-de ;;
     fr) dict=FR-fr ;;

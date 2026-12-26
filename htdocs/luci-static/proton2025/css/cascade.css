@@ -11967,3 +11967,117 @@ html.proton-density-compact .proton-settings-card {
         display: none;
     }
 }
+
+#proton-language-dialog {
+    box-sizing: border-box;
+    width: min(460px, 94vw);
+    padding: clamp(16px, 4vw, 24px);
+    margin: auto;
+    border: 1px solid var(--proton-border);
+    border-radius: var(--proton-radius-lg);
+    background: var(--proton-card-solid);
+    color: var(--proton-fg);
+    box-shadow: var(--proton-shadow-lg);
+    font: inherit;
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+
+#proton-language-dialog::backdrop {
+    background: rgb(0 0 0 / 45%);
+}
+
+.proton-language-heading {
+    display: grid;
+    grid-template-columns: 42px 1fr;
+    column-gap: 12px;
+    align-items: center;
+    font-size: 17px;
+    line-height: 1.3;
+}
+
+.proton-language-heading::before {
+    content: "";
+    grid-area: 1 / 1 / 3 / 2;
+    width: 42px;
+    height: 42px;
+    border-radius: var(--proton-radius);
+    background: rgba(var(--proton-accent-rgb), .12);
+}
+
+.proton-language-heading::after {
+    content: "";
+    grid-area: 1 / 1 / 3 / 2;
+    place-self: center;
+    width: 24px;
+    height: 24px;
+    background: var(--proton-accent);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='black' stroke-width='1.6' fill='none'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cellipse cx='12' cy='12' rx='4' ry='9'/%3E%3Cpath d='M3 12h18'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.proton-language-heading small {
+    color: var(--proton-muted);
+    font-size: 12px;
+}
+
+#proton-language-dialog p {
+    margin: 18px 0;
+    font-size: 14px;
+    line-height: 1.55;
+    color: var(--proton-fg-secondary);
+}
+
+.proton-language-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+#proton-language-dialog button {
+    margin: 0;
+    padding: 9px 15px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: normal;
+    border-radius: var(--proton-radius-sm);
+    background: var(--proton-bg-hover);
+    color: var(--proton-fg);
+}
+
+#proton-language-dialog .proton-language-never {
+    margin-inline-end: auto;
+    padding-inline: 0;
+    background: none;
+    color: var(--proton-fg-secondary);
+    font-weight: 400;
+    box-shadow: none;
+}
+
+#proton-language-dialog .proton-language-never:hover {
+    text-decoration: underline;
+}
+
+#proton-language-dialog .proton-language-primary {
+    background: var(--proton-accent);
+    color: var(--proton-bg-solid);
+    color: contrast-color(var(--proton-accent));
+}
+
+#proton-language-dialog button:focus-visible {
+    outline: 2px solid var(--proton-accent);
+    outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+    #proton-language-dialog button {
+        flex: 1;
+        min-height: 44px;
+        padding-inline: 8px;
+    }
+
+    #proton-language-dialog .proton-language-never {
+        flex-basis: 100%;
+        order: 1;
+    }
+}

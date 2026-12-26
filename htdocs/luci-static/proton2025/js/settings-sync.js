@@ -251,23 +251,97 @@
     ).catch(() => {});
   }
 
-  let localeRequest;
-  async function syncMissingLocale(manual = false) {
+  let localeOffered = false;
+  function offerLocale(manual = false) {
     const locale = document.body?.dataset.protonMissingLocale;
-    if (!locale || document.body.dataset.protonPreview) return;
-    if (localeRequest) return localeRequest;
-    const key = "proton-" + locale + "-retry";
-    try {
-      if (!manual && Number(sessionStorage.getItem(key)) > Date.now()) return;
-      sessionStorage.setItem(key, String(Date.now() + 30000));
-    } catch {
-      // Private browsing may disable storage.
+    if (!locale || document.body.dataset.protonPreview ||
+        document.getElementById("proton-language-dialog")) return;
+
+    const key = "proton-language-dismiss-" + locale;
+    if (!manual) {
+      if (localeOffered) return;
+      try {
+        if (localStorage.getItem(key) || sessionStorage.getItem(key)) return;
+      } catch { /* Storage is optional. */ }
     }
-    localeRequest = callSettingsRpc("syncLocale", { locale })
-      .then((response) => response?.result?.[1]?.state || "denied")
-      .catch(() => "offline")
-      .finally(() => { localeRequest = null; });
-    return localeRequest;
+    localeOffered = true;
+    const dialog = document.createElement("dialog");
+    if (!dialog.showModal) return;
+    dialog.id = "proton-language-dialog";
+    dialog.setAttribute("aria-labelledby", "proton-language-title");
+    dialog.setAttribute("aria-describedby", "proton-language-package proton-language-message");
+    const [name, question, never, later, install, close, pending, done, reload, failed] =
+      window.protonLocalePrompts?.[locale] || [
+        locale.toUpperCase(),
+        "Download the translation from GitHub and install it on this router? Otherwise the theme will stay in English.",
+        "Don't ask again", "Later", "Install", "Close", "Installing translation…",
+        "Translation installed. Reload the page to apply it.", "Reload page",
+        "Installation not confirmed. Check the language pack status in theme settings."
+      ];
+    dialog.lang = window.protonLocalePrompts?.[locale] ? locale : "en";
+    const heading = document.createElement("div");
+    heading.className = "proton-language-heading";
+    const title = document.createElement("strong");
+    title.id = "proton-language-title";
+    title.textContent = name;
+    const pack = document.createElement("small");
+    pack.id = "proton-language-package";
+    pack.textContent = "luci-i18n-proton2025-" + locale;
+    heading.append(title, pack);
+    const message = document.createElement("p");
+    message.id = "proton-language-message";
+    message.setAttribute("role", "status");
+    message.textContent = question;
+    const actions = document.createElement("div");
+    actions.className = "proton-language-actions";
+    dialog.append(heading, message, actions);
+
+    function button(label, handler, primary = false) {
+      const el = document.createElement("button");
+      el.type = "button";
+      if (primary) el.className = "proton-language-primary";
+      el.textContent = label;
+      el.onclick = handler;
+      actions.append(el);
+      return el;
+    }
+    function dismiss(permanent) {
+      try {
+        (permanent ? localStorage : sessionStorage).setItem(key, "1");
+      } catch { /* Still dismiss for this page. */ }
+      dialog.close();
+    }
+    dialog.onclose = () => dialog.remove();
+    dialog.oncancel = (e) => {
+      e.preventDefault();
+      dismiss(false);
+    };
+    button(never, () => dismiss(true)).className = "proton-language-never";
+    button(later, () => dismiss(false)).autofocus = true;
+    button(install, async () => {
+      actions.replaceChildren();
+      button(close, () => dismiss(false)).focus();
+      message.textContent = pending;
+      try {
+        const response = await callSettingsRpc("syncLocale", { locale, confirmed: true });
+        let state = response?.result?.[1]?.state;
+        for (let i = 0; i < 45 && dialog.open &&
+            ["queued", "downloading", "installing", "missing"].includes(state); i++) {
+          await new Promise(resolve => setTimeout(resolve, 2000));
+          if (!dialog.open) return;
+          const status = await callSettingsRpc("getLocaleStatus", { locale });
+          state = status?.result?.[1]?.state;
+        }
+        if (state === "installed") {
+          message.textContent = done;
+          button(reload, () => window.location.reload(), true);
+          return;
+        }
+      } catch { /* Do not retry an installation without another click. */ }
+      message.textContent = failed;
+    }, true);
+    document.body.append(dialog);
+    dialog.showModal();
   }
 
   async function syncFromUci() {
@@ -282,7 +356,7 @@
         return;
       }
 
-      syncMissingLocale();
+      offerLocale();
       let updated = false;
 
       isSyncingFromUci = true;
@@ -344,7 +418,7 @@
   };
 
   window.protonSettingsSync = {
-    syncMissingLocale,
+    offerLocale,
     syncFromUci: syncFromUci,
     saveToUci: saveToUci,
     flushPendingChanges: saveToUci,

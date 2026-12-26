@@ -433,6 +433,9 @@ body {
 -%}
 <script src="{{ media }}/js/translations.js?v={{ __pv }}" defer></script>
 <script src="{{ media }}/i18n/{{ __localeFile }}.js?v={{ __pv }}" defer></script>
+{% if (__missingLocale && !stat('/www/luci-static/proton2025/i18n/theme.preview')): %}
+<script src="{{ media }}/js/locale-prompt.js?v={{ __pv }}" defer></script>
+{% endif %}
 <script src="{{ media }}/js/settings-sync.js?v={{ __pv }}" defer></script>
 <script src="{{ media }}/js/mobile-settings-fallback.js?v={{ __pv }}" defer></script>
 <script src="{{ media }}/js/overview-decorations.js?v={{ __pv }}" defer></script>
