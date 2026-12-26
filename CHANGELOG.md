@@ -2,6 +2,15 @@
 
 All notable changes to luci-theme-proton2025. Source of truth: GitHub Releases.
 
+## [1.5.0.3]
+
+## Language pack consent
+
+- Proton2025 now asks before downloading, installing or updating a language pack. Signing in, changing the LuCI language or upgrading the theme no longer starts a background installation. English remains available without a language pack.
+- The confirmation dialog uses the selected LuCI language for all ten supported translations, even before the pack is installed. It follows the theme colors and corner radius and fits narrow screens.
+- **Install** confirms one installation. **Later** hides the prompt for this tab session. **Don't ask again** hides it for this language in this browser. You can reopen the prompt from **Tools > Language pack**.
+- The router rejects installation requests from older cached pages that omit confirmation. The shell installer installs only the theme. To include a translation in a preview build, pass its language code explicitly, for example `sh install-preview.sh fr`.
+
 ## [1.5.0.2]
 
 ## Languages and search
