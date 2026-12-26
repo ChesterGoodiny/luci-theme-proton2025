@@ -2,154 +2,173 @@
 // Copyright 2025-2026 ChesterGoodiny
 // Licensed under the Apache License, Version 2.0
 // See LICENSE and NOTICE for details.
-//
-// Installs package files uploaded from System -> Software -> "Upload Package...".
-//
-// On OpenWrt 25.12+ (apk) the stock installer runs `apk add <file>`, which fails
-// with "UNTRUSTED signature" for any package that is not signed by a key in
-// /etc/apk/keys, and its helper script silently drops unknown options, so the
-// UI cannot pass --allow-untrusted (openwrt/luci#8482). This module installs the
-// uploaded files itself, with --allow-untrusted, in ONE transaction so that
-// packages that depend on each other can be installed together.
-//
-// It only ever touches files the theme's own upload step created
-// (/tmp/proton-upload-<n>.apk|ipk); it never takes a package name or a URL.
 
 'use strict';
 
-import { popen, stat, readfile, unlink } from 'fs';
+import { popen, lstat, readfile, mkdir, rename, rmdir, unlink } from 'fs';
 
-const UPLOAD_RE = /^\/tmp\/proton-upload-[0-9]+\.(apk|ipk)$/;
-// The lock luci-app-package-manager takes, so the two never run at once.
-const LOCK_FILE = '/tmp/ipkg.lock';
-const OUT_FILE = '/tmp/proton-pkg-install.out';
-const ERR_FILE = '/tmp/proton-pkg-install.err';
+// rpcd grants these methods to the stock package manager's write group.
+// Only the session injected by ubus may claim a batch. Keep it out of paths,
+// files, command lines and replies. A restart invalidates outstanding batches.
+const batches = {};
 const MAX_FILES = 32;
+const MAX_BATCHES = 16;
 const MAX_OUTPUT = 65536;
+const TTL = 1800;
 
-function detectPackageManager() {
-	return stat('/usr/bin/apk') ? 'apk' : 'opkg';
+function owner(request) {
+	let sid = request.args?.ubus_rpc_session;
+	return type(sid) == 'string' && match(sid, /^[0-9a-f]{32}$/) &&
+		sid != '00000000000000000000000000000000' ? sid : null;
 }
 
-function shellQuote(value) {
-	return "'" + replace(value, "'", "'\\''") + "'";
+function randomId() {
+	let id = replace(trim(readfile('/proc/sys/kernel/random/uuid') || ''), '-', '');
+	return match(id, /^[0-9a-f]{32}$/) ? id : null;
 }
 
-function readOutput(path) {
-	let content = readfile(path, MAX_OUTPUT);
-	return content ? trim(content) : '';
+function discard(dir, batch) {
+	for (let name in batch.names)
+		unlink(dir + '/' + name);
+	rmdir(dir);
 }
 
-// Returns the validated list of upload paths, or an { error } object.
-function validateFiles(files, packageManager) {
-	if (type(files) != 'array' || length(files) < 1)
-		return { error: 'No package files given' };
-
-	if (length(files) > MAX_FILES)
-		return { error: 'Too many package files' };
-
-	let wantedExt = packageManager == 'apk' ? 'apk' : 'ipk';
-	let seen = {};
-	let list = [];
-
-	for (let file in files) {
-		let m = type(file) == 'string' ? match(file, UPLOAD_RE) : null;
-
-		if (!m)
-			return { error: 'Invalid package file path' };
-
-		if (m[1] != wantedExt)
-			return { error: 'Package file type does not match the package manager' };
-
-		let st = stat(file);
-		if (!st || st.type != 'file')
-			return { error: 'Package file not found: ' + file };
-
-		if (!seen[file]) {
-			seen[file] = true;
-			push(list, file);
+function expire() {
+	let now = time();
+	for (let id in keys(batches)) {
+		let batch = batches[id];
+		if (now >= batch.expires) {
+			delete batches[id];
+			discard(batch.dir, batch);
 		}
 	}
-
-	return { files: list };
 }
 
-function removeFiles(files) {
-	for (let file in files)
-		if (type(file) == 'string' && match(file, UPLOAD_RE))
-			unlink(file);
+function probe(request) {
+	expire();
+	return { ready: !!owner(request) };
 }
 
-function installLocal(request) {
-	let packageManager = detectPackageManager();
-	let checked = validateFiles(request.args?.files, packageManager);
+function begin(request) {
+	let sid = owner(request);
+	let count = request.args?.count;
+	if (!sid || type(count) != 'int' || count < 1 || count > MAX_FILES)
+		return { error: 'Invalid package upload request' };
 
-	if (checked.error)
-		return { code: 255, stderr: checked.error };
+	expire();
+	let id = randomId();
+	if (!id || length(keys(batches)) >= MAX_BATCHES)
+		return { error: 'Upload unavailable' };
 
-	let argv = packageManager == 'apk'
-		? [ 'apk', 'add', '--allow-untrusted' ]
-		: [ 'opkg', 'install' ];
+	let dir = '/tmp/proton-upload-' + id;
+	if (!mkdir(dir, 0700))
+		return { error: 'Cannot allocate upload directory' };
 
-	if (request.args?.overwrite === true)
-		push(argv, '--force-overwrite');
+	let ext = lstat('/usr/bin/apk') ? 'apk' : 'ipk';
+	let names = [];
+	for (let i = 1; i <= count; i++)
+		push(names, i + '.' + ext);
 
-	for (let file in checked.files)
-		push(argv, file);
+	batches[id] = { sid, dir, ext, names, expires: time() + TTL };
+	return { batch: id, ext };
+}
 
-	let command = join(' ', map(argv, shellQuote));
-	let shown = join(' ', argv);
+// Consume the batch exactly once, including failed installs and cancellations.
+function take(request) {
+	let id = request.args?.batch;
+	if (type(id) != 'string' || !match(id, /^[0-9a-f]{32}$/))
+		return null;
 
-	// One transaction (all files at once) under the package manager lock;
-	// stdout and stderr are kept apart like the stock installer does.
-	let proc = popen(
-		'flock -x ' + LOCK_FILE + ' ' + command +
-		' </dev/null >' + OUT_FILE + ' 2>' + ERR_FILE + '; echo $?', 'r');
+	expire();
+	let batch = batches[id];
+	if (!batch || batch.sid !== owner(request))
+		return null;
 
-	let code = 255;
-	if (proc) {
-		let parsed = int(trim(proc.read('all') || ''));
-		if (type(parsed) == 'int')
-			code = parsed;
-		proc.close();
-	}
-
-	let result = { code: code, pkmcmd: shown };
-	let stdout = readOutput(OUT_FILE);
-	let stderr = readOutput(ERR_FILE);
-
-	if (stdout) result.stdout = stdout;
-	if (stderr) result.stderr = stderr;
-
-	unlink(OUT_FILE);
-	unlink(ERR_FILE);
-	removeFiles(checked.files);
-
-	return result;
+	delete batches[id];
+	return batch;
 }
 
 function cleanup(request) {
-	let files = request.args?.files;
-
-	if (type(files) == 'array')
-		removeFiles(files);
-
+	let batch = take(request);
+	if (batch)
+		discard(batch.dir, batch);
 	return { success: true };
 }
 
-const methods = {
-	installLocal: {
-		args: { files: [ '/tmp/proton-upload-1.apk' ], overwrite: false },
-		call: function(request) {
-			return installLocal(request);
-		}
-	},
-	cleanup: {
-		args: { files: [ '/tmp/proton-upload-1.apk' ] },
-		call: function(request) {
-			return cleanup(request);
-		}
+function install(batch, work, args) {
+	let apk = batch.ext == 'apk';
+	let argv = apk ? [ 'apk', 'add' ] : [ 'opkg', 'install' ];
+	if (apk && args.allow_untrusted === true)
+		push(argv, '--allow-untrusted');
+	if (args.overwrite === true)
+		push(argv, '--force-overwrite');
+
+	// Move into a private directory outside the CGI write ACL. Check the
+	// staged objects themselves, without following symbolic links.
+	for (let name in batch.names) {
+		let path = work + '/' + name;
+		if (!rename(batch.dir + '/' + name, path))
+			return { code: 255, stderr: 'Incomplete package upload' };
+
+		let st = lstat(path);
+		if (!st || st.type != 'file' || st.nlink != 1 || st.size < 1)
+			return { code: 255, stderr: 'Invalid package file' };
+
+		push(argv, path);
+	}
+
+	// All argv components are fixed flags or server-generated paths. The
+	// lock is shared with LuCI. Output belongs exclusively to this operation.
+	let command = join(' ', argv);
+	let proc = popen('umask 077; exec flock -x /tmp/ipkg.lock ' + command +
+		' </dev/null >' + work + '/out 2>' + work + '/err', 'r');
+	if (!proc)
+		return { code: 255, stderr: 'Cannot start package manager' };
+
+	let code = proc.close();
+	let result = { code: type(code) == 'int' && code >= 0 ? code : 255, pkmcmd: command };
+	let stdout = trim(readfile(work + '/out', MAX_OUTPUT) || '');
+	let stderr = trim(readfile(work + '/err', MAX_OUTPUT) || '');
+	if (stdout) result.stdout = stdout;
+	if (stderr) result.stderr = stderr;
+	return result;
+}
+
+function installLocal(request) {
+	let batch = take(request);
+	if (!batch)
+		return { code: 255, stderr: 'Invalid or expired upload' };
+
+	let id = randomId();
+	let work = '/tmp/proton-install-' + id;
+	if (!id || !mkdir(work, 0700)) {
+		discard(batch.dir, batch);
+		return { code: 255, stderr: 'Cannot allocate install directory' };
+	}
+
+	let result;
+	try {
+		result = install(batch, work, request.args);
+	}
+	catch (e) {
+		result = { code: 255, stderr: 'Package installation failed' };
+	}
+
+	unlink(work + '/out');
+	unlink(work + '/err');
+	discard(work, batch);
+	discard(batch.dir, batch);
+	return result;
+}
+
+return {
+	'luci.proton-packages': {
+		probe: { args: {}, call: probe },
+		begin: { args: { count: 0 }, call: begin },
+		installLocal: {
+			args: { batch: '', overwrite: false, allow_untrusted: false },
+			call: installLocal
+		},
+		cleanup: { args: { batch: '' }, call: cleanup }
 	}
 };
-
-return { 'luci.proton-packages': methods };

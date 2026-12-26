@@ -554,7 +554,12 @@ window.ProtonTranslations = {
   "Reset to factory code": "Сбросить к заводскому коду",
   "Reset the template to factory code": "Сбросить шаблон к заводскому коду",
   "Template reset to factory code": "Шаблон сброшен к заводскому коду",
+  "A package upload is already in progress": "Загрузка пакета уже выполняется",
+  "Invalid package upload response": "Некорректный ответ при загрузке пакета",
+  "Package format does not match the device": "Формат пакета не соответствует устройству",
   "Upload packages": "Загрузка пакетов",
+  "Allow unsigned or untrusted APK packages for this installation only": "Разрешить неподписанные или недоверенные пакеты APK только для этой установки",
+  "Only enable this for packages you trust. They can run commands as root.": "Включайте эту опцию только для пакетов, которым доверяете. Они могут выполнять команды от имени root.",
   "Select one or more package files. They are installed together in one step, so packages that depend on each other can be uploaded at once.":
     "Выберите один или несколько файлов пакетов. Они устанавливаются вместе за один шаг, поэтому пакеты, зависящие друг от друга, можно загрузить сразу.",
   "Too many files (at most %d)": "Слишком много файлов (не более %d)",

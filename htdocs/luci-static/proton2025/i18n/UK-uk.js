@@ -561,7 +561,12 @@ window.ProtonTranslations = {
   "Select one or more package files. They are installed together in one step, so packages that depend on each other can be uploaded at once.":
     "Виберіть один або кілька файлів пакетів. Вони встановлюються разом за один крок, тому пакети, що залежать один від одного, можна завантажити одразу.",
   "Too many files (at most %d)": "Забагато файлів (не більше %d)",
+  "A package upload is already in progress": "Завантаження пакета вже триває",
+  "Invalid package upload response": "Некоректна відповідь під час завантаження пакета",
+  "Package format does not match the device": "Формат пакета не відповідає пристрою",
   "Upload packages": "Завантаження пакетів",
+  "Allow unsigned or untrusted APK packages for this installation only": "Дозволити непідписані або ненадійні пакети APK лише для цього встановлення",
+  "Only enable this for packages you trust. They can run commands as root.": "Увімкніть цю опцію лише для пакетів, яким довіряєте. Вони можуть виконувати команди від імені root.",
   "Uploading %d of %d: %s": "Завантаження %d з %d: %s",
   "Temperature thresholds": "Пороги температури",
   "Now": "Зараз",

@@ -38,7 +38,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Check translations, quick actions and package manager
-        run: node --test tests/search-actions.test.js tests/locale-parity.test.js tests/package-manager-header.test.js
+        run: node --test tests/search-actions.test.js tests/locale-parity.test.js tests/package-manager-header.test.js tests/package-upload.test.js
 
       - name: Resolve package version
         run: |

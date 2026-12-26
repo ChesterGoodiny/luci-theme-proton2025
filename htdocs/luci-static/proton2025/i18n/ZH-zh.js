@@ -539,7 +539,12 @@ window.ProtonTranslations = {
   "Select one or more package files. They are installed together in one step, so packages that depend on each other can be uploaded at once.":
     "选择一个或多个软件包文件。它们会在一个步骤中一起安装，因此相互依赖的软件包可以一次上传。",
   "Too many files (at most %d)": "文件过多（最多 %d 个）",
+  "A package upload is already in progress": "已有软件包正在上传",
+  "Invalid package upload response": "软件包上传响应无效",
+  "Package format does not match the device": "软件包格式与设备不匹配",
   "Upload packages": "上传软件包",
+  "Allow unsigned or untrusted APK packages for this installation only": "仅在本次安装中允许未签名或不受信任的 APK 软件包",
+  "Only enable this for packages you trust. They can run commands as root.": "仅对您信任的软件包启用此选项。它们可以以 root 身份执行命令。",
   "Uploading %d of %d: %s": "正在上传第 %d 个，共 %d 个：%s",
   "Temperature thresholds": "温度阈值",
   "Now": "现在",

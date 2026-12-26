@@ -566,7 +566,12 @@ window.ProtonTranslations = {
   "Select one or more package files. They are installed together in one step, so packages that depend on each other can be uploaded at once.":
     "Wybierz jeden lub więcej plików pakietów. Są instalowane razem w jednym kroku, więc pakiety zależne od siebie można przesłać jednocześnie.",
   "Too many files (at most %d)": "Zbyt wiele plików (maksymalnie %d)",
+  "A package upload is already in progress": "Przesyłanie pakietu jest już w toku",
+  "Invalid package upload response": "Nieprawidłowa odpowiedź na przesyłanie pakietu",
+  "Package format does not match the device": "Format pakietu nie odpowiada urządzeniu",
   "Upload packages": "Przesyłanie pakietów",
+  "Allow unsigned or untrusted APK packages for this installation only": "Zezwól na niepodpisane lub niezaufane pakiety APK tylko dla tej instalacji",
+  "Only enable this for packages you trust. They can run commands as root.": "Włącz tę opcję tylko dla pakietów, którym ufasz. Mogą uruchamiać polecenia jako root.",
   "Uploading %d of %d: %s": "Przesyłanie %d z %d: %s",
   "Temperature thresholds": "Progi temperatury",
   "Now": "Teraz",
