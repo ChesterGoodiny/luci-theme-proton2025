@@ -12,7 +12,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-theme-proton2025
 # Дефолт для локальной сборки без тега; в CI перекрывается тегом релиза.
-PROTON_VERSION?=1.5.0.1
+PROTON_VERSION?=1.5.0.2
 PROTON_RELEASE?=1
 
 PKG_VERSION:=$(PROTON_VERSION)
@@ -33,17 +33,77 @@ endef
 
 # luci.mk registers the main package during inclusion. Split the staged
 # htdocs tree before either package is assembled, leaving the source intact.
-PROTON_LOCALES:=de fr es pt
+PROTON_LOCALES:=de es fr pt ru uk it pl zh-cn zh-tw
 PROTON_DICT_de:=DE-de
 PROTON_DICT_fr:=FR-fr
 PROTON_DICT_es:=ES-es
 PROTON_DICT_pt:=PT-pt
+PROTON_DICT_ru:=RU-ru
+PROTON_DICT_uk:=UK-uk
+PROTON_DICT_it:=IT-it
+PROTON_DICT_pl:=PL-pl
+PROTON_DICT_zh-cn:=ZH-zh
+PROTON_DICT_zh-tw:=ZH-tw
 
 define ProtonSplitLocales
+	$(SED) 's/@PROTON_VERSION@/$(subst _rc,-rc,$(subst ~rc,-rc,$(PROTON_VERSION)))/g' $(PKG_BUILD_DIR)/ucode/template/themes/proton2025/*.ut
 	rm -f $(foreach lang,$(PROTON_LOCALES),$(PKG_BUILD_DIR)/htdocs/luci-static/proton2025/i18n/$(PROTON_DICT_$(lang)).js)
 	echo '$(PROTON_VERSION)-r$(PROTON_RELEASE)' > $(PKG_BUILD_DIR)/htdocs/luci-static/proton2025/i18n/theme.version
 endef
 Hooks/Prepare/Post += ProtonSplitLocales
+
+# luci.mk evaluates BuildPackage immediately. Define the removal hook first
+# so the SDK emits IPK postrm and APK post-deinstall.
+define Package/$(PKG_NAME)/postrm
+#!/bin/sh
+[ "$$PKG_UPGRADE" = "1" ] && exit 0
+case "$$1" in
+	upgrade|failed-upgrade|abort-*|disappear) exit 0 ;;
+esac
+[ -n "$$IPKG_INSTROOT" ] || {
+	# Откатываем регистрации темы в /etc/config/luci, чтобы после удаления
+	# она не оставалась активной и в выпадающем списке тем (issue #75).
+	proton_luci_changed=0
+	if uci -q get luci.main.mediaurlbase 2>/dev/null | grep -Eq '^/luci-static/proton2025/?$$'; then
+		if [ -d /www/luci-static/bootstrap ]; then
+			uci set luci.main.mediaurlbase="/luci-static/bootstrap"
+		elif [ -d /www/luci-static/openwrt2020 ]; then
+			uci set luci.main.mediaurlbase="/luci-static/openwrt2020"
+		else
+			# Ни одного знакомого пакета тем нет: снимаем опцию, LuCI подставит дефолт.
+			uci -q delete luci.main.mediaurlbase >/dev/null 2>&1 || true
+		fi
+		proton_luci_changed=1
+	fi
+	if uci -q get luci.themes.Proton2025 2>/dev/null | grep -Eq '^/luci-static/proton2025/?$$'; then
+		uci -q delete luci.themes.Proton2025 >/dev/null 2>&1 || true
+		proton_luci_changed=1
+	fi
+	[ "$$proton_luci_changed" = "1" ] && uci commit luci
+	# Настройки темы удаляются вместе с пакетом: экспорт JSON через
+	# Инструменты -> Резервная копия остаётся единственным способом сохранить их.
+	# Строго имена собственной темы: proton2025 и её opkg-копия конффайла;
+	# proton2025_dashboard и прочие чужие каталоги не затрагиваются.
+	rm -f /etc/config/proton2025 /etc/config/proton2025-opkg >/dev/null 2>&1 || true
+	# opkg/apk оставляют пустые каталоги — выносим в best-effort.
+	for d in \
+		/www/luci-static/proton2025/css /www/luci-static/proton2025/js \
+		/www/luci-static/proton2025/i18n/packs /www/luci-static/proton2025/i18n /www/luci-static/proton2025/img \
+		/www/luci-static/proton2025/icons /www/luci-static/proton2025/fonts \
+		/www/luci-static/proton2025 \
+		/usr/share/ucode/luci/template/themes/proton2025 \
+		/usr/lib/ucode/luci/template/themes/proton2025; do
+		rmdir "$$d" >/dev/null 2>&1 || true
+	done
+	/etc/init.d/rpcd restart >/dev/null 2>&1 || true
+	rm -f /tmp/proton-search-prefetch-cache.json /tmp/proton-search-prefetch-cache.json.part-* /tmp/proton-search-prefetch-cache-meta.json >/dev/null 2>&1 || true
+	rm -rf /tmp/proton-search-cache /tmp/proton-search-cache-meta >/dev/null 2>&1 || true
+	rm -rf /tmp/luci-indexcache* /tmp/luci-modulecache >/dev/null 2>&1 || true
+	/etc/init.d/uhttpd reload >/dev/null 2>&1 || /etc/init.d/uhttpd restart >/dev/null 2>&1 || true
+}
+
+exit 0
+endef
 
 include $(TOPDIR)/feeds/luci/luci.mk
 
@@ -92,54 +152,6 @@ define Package/$(PKG_NAME)/postinst
 	  /etc/init.d/rpcd restart
 	  /etc/init.d/uhttpd reload || /etc/init.d/uhttpd restart
 	) </dev/null >/dev/null 2>&1 &
-}
-
-exit 0
-endef
-
-define Package/$(PKG_NAME)/postrm
-#!/bin/sh
-[ "$$PKG_UPGRADE" = "1" ] && exit 0
-[ -n "$$IPKG_INSTROOT" ] || {
-	# Откатываем регистрации темы в /etc/config/luci, чтобы после удаления
-	# она не оставалась активной и в выпадающем списке тем (issue #75).
-	proton_luci_changed=0
-	if uci -q get luci.main.mediaurlbase 2>/dev/null | grep -q "luci-static/proton2025"; then
-		if [ -d /www/luci-static/bootstrap ]; then
-			uci set luci.main.mediaurlbase="/luci-static/bootstrap"
-		elif [ -d /www/luci-static/openwrt2020 ]; then
-			uci set luci.main.mediaurlbase="/luci-static/openwrt2020"
-		else
-			# Ни одного знакомого пакета тем нет: снимаем опцию, LuCI подставит дефолт.
-			uci -q delete luci.main.mediaurlbase >/dev/null 2>&1 || true
-		fi
-		proton_luci_changed=1
-	fi
-	if uci -q get luci.themes.Proton2025 2>/dev/null | grep -q "luci-static/proton2025"; then
-		uci -q delete luci.themes.Proton2025 >/dev/null 2>&1 || true
-		proton_luci_changed=1
-	fi
-	[ "$$proton_luci_changed" = "1" ] && uci commit luci
-	# Настройки темы удаляются вместе с пакетом: экспорт JSON через
-	# Инструменты -> Резервная копия остаётся единственным способом сохранить их.
-	# Строго имена собственной темы: proton2025 и её opkg-копия конффайла;
-	# proton2025_dashboard и прочие чужие каталоги не затрагиваются.
-	rm -f /etc/config/proton2025 /etc/config/proton2025-opkg >/dev/null 2>&1 || true
-	# opkg/apk оставляют пустые каталоги — выносим в best-effort.
-	for d in \
-		/www/luci-static/proton2025/css /www/luci-static/proton2025/js \
-		/www/luci-static/proton2025/i18n /www/luci-static/proton2025/img \
-		/www/luci-static/proton2025/icons /www/luci-static/proton2025/fonts \
-		/www/luci-static/proton2025 /www/luci-static/resources/view/status \
-		/usr/share/ucode/luci/template/themes/proton2025 \
-		/usr/lib/ucode/luci/template/themes/proton2025; do
-		rmdir "$$d" >/dev/null 2>&1 || true
-	done
-	/etc/init.d/rpcd restart >/dev/null 2>&1 || true
-	rm -f /tmp/proton-search-prefetch-cache.json /tmp/proton-search-prefetch-cache.json.part-* /tmp/proton-search-prefetch-cache-meta.json >/dev/null 2>&1 || true
-	rm -rf /tmp/proton-search-cache /tmp/proton-search-cache-meta >/dev/null 2>&1 || true
-	rm -rf /tmp/luci-indexcache* /tmp/luci-modulecache >/dev/null 2>&1 || true
-	/etc/init.d/uhttpd reload >/dev/null 2>&1 || /etc/init.d/uhttpd restart >/dev/null 2>&1 || true
 }
 
 exit 0

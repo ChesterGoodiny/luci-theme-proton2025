@@ -183,8 +183,7 @@ return baseclass.extend({
       if (
         t &&
         (t.id === "proton-search-input" ||
-          (t.closest && t.closest("#proton-search-container")) ||
-          (t.matches && t.matches('input[placeholder="Поиск..."]')))
+          (t.closest && t.closest("#proton-search-container")))
       ) {
         activate();
       }
@@ -1246,7 +1245,7 @@ return baseclass.extend({
         nav = document.createElement("nav");
         nav.id = "proton-breadcrumbs";
         nav.className = "proton-breadcrumbs";
-        nav.setAttribute("aria-label", "Breadcrumb");
+        nav.setAttribute("aria-label", this.translateThemeText("Breadcrumb"));
         const tabmenu = document.getElementById("tabmenu");
         maincontent.insertBefore(
           nav,
@@ -1422,7 +1421,7 @@ return baseclass.extend({
     const closeBtn = document.createElement("button");
     closeBtn.className = "menu-close";
     closeBtn.appendChild(this.buildMobileMenuIcon(true));
-    closeBtn.setAttribute("aria-label", "Close menu");
+    closeBtn.setAttribute("aria-label", this.translateThemeText("Close menu"));
     closeBtn.addEventListener("click", () => {
       this.closeMobileMenu();
     });
@@ -2506,8 +2505,8 @@ return baseclass.extend({
     closeBtn.className = "alert-message-close";
     closeBtn.innerHTML = "×";
     closeBtn.setAttribute("type", "button");
-    closeBtn.setAttribute("aria-label", "Close alert");
-    closeBtn.setAttribute("title", "Закрыть уведомление");
+    closeBtn.setAttribute("aria-label", this.translateThemeText("Close alert"));
+    closeBtn.setAttribute("title", this.translateThemeText("Close alert"));
 
     closeBtn.addEventListener("click", (e) => {
       e.preventDefault();

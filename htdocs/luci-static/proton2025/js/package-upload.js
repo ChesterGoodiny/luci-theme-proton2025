@@ -8,7 +8,7 @@
  *  - on OpenWrt 25.12+ (apk) the stock installer runs `apk add <file>` without
  *    --allow-untrusted, so any package that is not signed by a trusted key fails
  *    with "UNTRUSTED signature" (openwrt/luci#8482). The install step is handed
- *    to luci.proton-packages, which installs with --allow-untrusted;
+ *    to luci.proton-packages, with explicit per-install trust consent;
  *  - several files can be selected at once and are installed together in one
  *    transaction, so packages that depend on each other work in any order.
  *
@@ -55,21 +55,34 @@
       return;
     }
 
+    const callProbe = rpc.declare({
+      object: "luci.proton-packages",
+      method: "probe",
+    });
+
+    const callBegin = rpc.declare({
+      object: "luci.proton-packages",
+      method: "begin",
+      params: ["count"],
+    });
+
     const callInstall = rpc.declare({
       object: "luci.proton-packages",
       method: "installLocal",
-      params: ["files", "overwrite"],
+      params: ["batch", "overwrite", "allow_untrusted"],
     });
 
     const callCleanup = rpc.declare({
       object: "luci.proton-packages",
       method: "cleanup",
-      params: ["files"],
+      params: ["batch"],
     });
 
     // The batch that is uploaded and waiting for the stock "Install" button:
-    // { viewPath: the path the stock view asked for, paths: our upload paths }.
+    // The stock view refers to viewPath, while the RPC owns the batch directory.
     let pending = null;
+    let busy = false;
+    let ownedViewPath = null;
 
     const isPackageUploadPath = function (path) {
       return path === "/tmp/upload.apk" || path === "/tmp/upload.ipk";
@@ -78,7 +91,9 @@
     // Replace the stock behaviour only when luci.proton-packages really answers
     // (plugin installed, rpcd restarted, ACL granted). Otherwise the page stays
     // exactly as LuCI ships it instead of getting a dialog that cannot install.
-    callCleanup([]).then(hook, function () {});
+    callProbe().then(function (reply) {
+      if (reply && reply.ready === true) hook();
+    }, function () {});
 
     function hook() {
       ui.uploadFile = function (path, progressStatusNode, info) {
@@ -99,36 +114,52 @@
         ) {
           const batch = pending;
           pending = null;
-
           return callInstall(
-            batch.paths,
+            batch.id,
             params.indexOf("--force-overwrite") !== -1,
-          );
+            batch.ext === "apk" && batch.allowUntrusted === true,
+          ).finally(function () {
+            return cleanup(batch.id).finally(function () {
+              busy = false;
+            });
+          });
         }
 
         return origExecDirect.apply(this, arguments);
       };
 
-      // The stock view removes its own upload path after Cancel / Install. Our
-      // files live elsewhere: clean them up on Cancel, and keep the stock call
-      // (the path it names does not exist in this flow) from raising an error.
+      // The stock view removes its upload path on Cancel / Install. Our batch
+      // lives elsewhere, so never remove that stock path for an owned upload.
       fs.remove = function (path) {
-        if (isPackageUploadPath(path)) {
+        if (ownedViewPath !== null && path === ownedViewPath) {
+          ownedViewPath = null;
           if (pending && pending.viewPath === path) {
             const batch = pending;
             pending = null;
-            callCleanup(batch.paths).catch(function () {});
+            return cleanup(batch.id).finally(function () {
+              busy = false;
+            });
           }
-
-          return origRemove.apply(this, arguments).catch(function () {});
+          return Promise.resolve();
         }
 
         return origRemove.apply(this, arguments);
       };
     }
 
+    function cleanup(id) {
+      return Promise.resolve().then(function () {
+        return callCleanup(id);
+      }).catch(function () {});
+    }
+
     function uploadPackages(viewPath) {
+      if (busy) {
+        return Promise.reject(new Error(t("A package upload is already in progress")));
+      }
+
       const ext = viewPath.slice(viewPath.lastIndexOf(".") + 1);
+      busy = true;
 
       return new Promise(function (resolve, reject) {
         const list = E("ul", {});
@@ -147,6 +178,7 @@
         );
 
         input.multiple = true;
+        const trust = E("input", { type: "checkbox" });
 
         const selectedFiles = function () {
           return Array.prototype.slice.call(input.files || []);
@@ -170,14 +202,17 @@
 
         input.addEventListener("change", function () {
           const files = selectedFiles();
+          trust.checked = false;
           const issue = problem(files);
 
           dom_content(
             list,
             files.map(function (file) {
               return E("li", {}, [
-                file.name.replace(/^.*[\\/]/, ""),
-                " (" + formatSize(file.size) + ")",
+                document.createTextNode(
+                  file.name.replace(/^.*[\\/]/, "") +
+                    " (" + formatSize(file.size) + ")",
+                ),
               ]);
             }),
           );
@@ -200,13 +235,14 @@
             return;
           }
 
+          if (uploadBtn.disabled) return;
+          uploadBtn.disabled = true;
           send(files);
         });
 
         const send = function (files) {
-          const paths = files.map(function (file, i) {
-            return "/tmp/proton-upload-" + (i + 1) + "." + ext;
-          });
+          const allowUntrusted = ext === "apk" && trust.checked === true;
+          let batchId = null;
           const total = files.reduce(function (sum, file) {
             return sum + file.size;
           }, 0);
@@ -228,7 +264,18 @@
             progress.firstElementChild.style.width = percent.toFixed(2) + "%";
           };
 
-          let chain = Promise.resolve();
+          let chain = Promise.resolve().then(function () {
+            return callBegin(files.length);
+          }).then(function (reply) {
+            if (!reply || typeof reply.batch !== "string" ||
+                !/^[0-9a-f]{32}$/.test(reply.batch)) {
+              throw new Error(t("Invalid package upload response"));
+            }
+            batchId = reply.batch;
+            if (reply.ext !== ext) {
+              throw new Error(t("Package format does not match the device"));
+            }
+          });
 
           files.forEach(function (file, i) {
             chain = chain.then(function () {
@@ -241,7 +288,10 @@
 
               const data = new FormData();
               data.append("sessionid", rpc.getSessionID());
-              data.append("filename", paths[i]);
+              data.append(
+                "filename",
+                "/tmp/proton-upload-" + batchId + "/" + (i + 1) + "." + ext,
+              );
               data.append("filedata", file);
 
               return request
@@ -254,7 +304,11 @@
                 .then(function (res) {
                   const reply = res.json();
 
-                  if (L.isObject(reply) && reply.failure) {
+                  if (!res.ok || !L.isObject(reply) ||
+                      (reply.size != null && Number(reply.size) !== file.size)) {
+                    throw new Error(t("Invalid package upload response"));
+                  }
+                  if (reply.failure) {
                     throw new Error(reply.message || reply.failure);
                   }
 
@@ -268,7 +322,13 @@
             function () {
               ui.hideModal();
 
-              pending = { viewPath: viewPath, paths: paths };
+              ownedViewPath = viewPath;
+              pending = {
+                viewPath: viewPath,
+                id: batchId,
+                ext: ext,
+                allowUntrusted: allowUntrusted,
+              };
 
               // The stock dialog shows name / size / checksums of what was
               // uploaded; checksums only make sense for a single file.
@@ -278,18 +338,25 @@
               const reply = { name: names.join(", "), size: total };
 
               if (replies.length === 1 && L.isObject(replies[0])) {
-                reply.checksum = replies[0].checksum;
-                reply.sha256sum = replies[0].sha256sum;
+                if (/^[0-9a-f]{32}$/i.test(replies[0].checksum))
+                  reply.checksum = replies[0].checksum;
+                if (/^[0-9a-f]{64}$/i.test(replies[0].sha256sum))
+                  reply.sha256sum = replies[0].sha256sum;
               }
 
               resolve(reply);
             },
             function (err) {
               ui.hideModal();
-              callCleanup(paths).catch(function () {});
+              const cleaning = batchId ? cleanup(batchId) : Promise.resolve();
+              cleaning.then(function () { busy = false; });
               ui.addNotification(
                 null,
-                E("p", _("Upload request failed: %s").format(err.message)),
+                E("p", {}, [
+                  document.createTextNode(
+                    _("Upload request failed: %s").format(err.message),
+                  ),
+                ]),
               );
               reject(err);
             },
@@ -305,6 +372,13 @@
             ),
           ),
           list,
+          ext === "apk" ? E("div", {}, [
+            E("label", {}, [
+              trust, " ",
+              t("Allow unsigned or untrusted APK packages for this installation only"),
+            ]),
+            E("p", {}, t("Only enable this for packages you trust. They can run commands as root.")),
+          ]) : "",
           E("div", { style: "display:flex" }, [
             E("div", { class: "left", style: "flex:1" }, [
               input,
@@ -325,6 +399,9 @@
                 {
                   class: "btn",
                   click: function () {
+                    // No batch exists until Upload is pressed. Stock Cancel
+                    // after upload is handled by the fs.remove hook above.
+                    busy = false;
                     ui.hideModal();
                     reject(new Error(_("Upload has been cancelled")));
                   },

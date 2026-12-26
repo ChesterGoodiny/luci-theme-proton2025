@@ -37,6 +37,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Check translations, quick actions and package manager
+        run: node --test tests/search-actions.test.js tests/locale-parity.test.js tests/package-manager-header.test.js tests/package-upload.test.js
+
       - name: Resolve package version
         run: |
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
@@ -106,10 +109,6 @@ jobs:
             echo preview > package/luci-theme-proton2025/htdocs/luci-static/proton2025/i18n/theme.preview
           fi
 
-          if [[ "$GITHUB_REF" == refs/tags/v*-rc* ]]; then
-            sed -i "s/Proton2025 Theme v[0-9.]*$/Proton2025 Theme $GITHUB_REF_NAME/" package/luci-theme-proton2025/ucode/template/themes/proton2025/footer.ut
-          fi
-
           # Only the luci feed is needed: luci.mk and the luci-base host tools.
           # Cloning it from git.openwrt.org takes up to a minute, so a cached
           # copy is reused.
@@ -128,6 +127,12 @@ jobs:
           CONFIG_PACKAGE_luci-i18n-proton2025-es=m
           CONFIG_PACKAGE_luci-i18n-proton2025-fr=m
           CONFIG_PACKAGE_luci-i18n-proton2025-pt=m
+          CONFIG_PACKAGE_luci-i18n-proton2025-ru=m
+          CONFIG_PACKAGE_luci-i18n-proton2025-uk=m
+          CONFIG_PACKAGE_luci-i18n-proton2025-it=m
+          CONFIG_PACKAGE_luci-i18n-proton2025-pl=m
+          CONFIG_PACKAGE_luci-i18n-proton2025-zh-cn=m
+          CONFIG_PACKAGE_luci-i18n-proton2025-zh-tw=m
           CONFIG_END
 
           if [ "$PACKAGE_FORMAT" = "apk" ]; then
@@ -175,7 +180,7 @@ jobs:
           theme=(luci-theme-proton2025*."$format")
           test "${#theme[@]}" -eq 1
           test -f "$theme"
-          locales=(de es fr pt)
+          locales=(de es fr pt ru uk it pl zh-cn zh-tw)
           packages=(luci-i18n-proton2025-*."$format")
           test "${#packages[@]}" -eq "${#locales[@]}"
           if [ "$format" = ipk ]; then
@@ -185,6 +190,18 @@ jobs:
             suffix="-${PACKAGE_VERSION}-r${PACKAGE_RELEASE}.apk"
             test "$theme" = "luci-theme-proton2025$suffix"
           fi
+          # Verify the packaged hook, not just its definition in the Makefile.
+          hook="$RUNNER_TEMP/proton-removal"
+          if [ "$format" = ipk ]; then
+            tar -xzOf "$theme" ./control.tar.gz | tar -xzO ./postrm > "$hook"
+            sh -n "$hook"
+            sh "$GITHUB_WORKSPACE/tests/check-removal.sh" "$hook"
+          else
+            "$SDK_DIR/staging_dir/host/bin/apk" adbdump "$theme" > "$hook"
+            grep -Fq 'post-deinstall' "$hook"
+          fi
+          grep -Fq 'uci -q delete luci.themes.Proton2025' "$hook"
+          grep -Fq 'proton_luci_changed' "$hook"
           for package in "$theme" "${packages[@]}"; do
             dest="$RUNNER_TEMP/check/$package"
             mkdir -p "$dest"
@@ -203,12 +220,20 @@ jobs:
           i18n=www/luci-static/proton2025/i18n
           test -s "$base/www/luci-static/proton2025/js/package-upload.js"
           test -s "$base/usr/libexec/proton2025-locale"
-          for lang in EN-en RU-ru UK-uk ZH-zh ZH-tw IT-it PL-pl; do
-            test -s "$base/$i18n/$lang.js"
+          display_version=$(printf '%s' "$PACKAGE_VERSION" | sed 's/[~_]rc/-rc/')
+          for template in header footer sysauth; do
+            path=$(find "$base" -name "$template.ut" -print -quit)
+            grep -Fq "$display_version" "$path"
           done
+          test -s "$base/$i18n/EN-en.js"
+          test "$(find "$base/$i18n" -name '*.js' | wc -l)" -eq 1
           test "$(cat "$base/$i18n/theme.version")" = "$PACKAGE_VERSION-r$PACKAGE_RELEASE"
           for lang in "${locales[@]}"; do
-            dict="${lang^^}-$lang.js"
+            case "$lang" in
+              zh-cn) dict=ZH-zh.js ;;
+              zh-tw) dict=ZH-tw.js ;;
+              *) dict="${lang^^}-$lang.js" ;;
+            esac
             # Previous themes own i18n/$dict. No standalone package may claim it.
             root="$RUNNER_TEMP/check/luci-i18n-proton2025-$lang$suffix/$i18n"
             dir="$root/packs"
@@ -216,6 +241,7 @@ jobs:
             test ! -e "$base/$i18n/packs/$dict"
             test ! -e "$base/$i18n/$dict"
             test -s "$dir/$dict"
+            grep -q 'window.ProtonSearchLocale' "$dir/$dict"
             test "$(find "$root" -name '*.js' | wc -l)" -eq 1
             cmp "$base/$i18n/theme.version" "$dir/$lang.version"
           done
@@ -235,14 +261,18 @@ jobs:
           if [ "${{ matrix.package_format }}" = apk ]; then pm=apk; else pm=opkg; fi
           printf '%s\n' '#!/bin/sh' 'printf "%s\n" "$@" > "$RUNNER_TEMP/selection"' > "$mock/$pm"
           chmod +x "$mock/$pm"
-          for lang in de es fr pt_BR ru; do
+          for lang in de es fr pt_BR uk it pl zh zh_CN zh-TW zh_HK zh-Hant-TW zh-Hans en ru ru_RU; do
             PATH="$mock:$PATH" sh install-preview.sh "$lang"
             grep -q 'luci-theme-proton2025' "$RUNNER_TEMP/selection"
-            if [ "$lang" = ru ]; then
-              if grep -q 'luci-i18n' "$RUNNER_TEMP/selection"; then exit 1; fi
-            else
-              grep -q "luci-i18n-proton2025-${lang%_BR}" "$RUNNER_TEMP/selection"
-            fi
+            case "$lang" in
+              en) expected="" ;;
+              ru_RU) expected=ru ;;
+              zh|zh_CN|zh-Hans) expected=zh-cn ;;
+              zh-TW|zh_HK|zh-Hant-TW) expected=zh-tw ;;
+              *) expected="${lang%_BR}" ;;
+            esac
+            actual=$(sed -n 's|^\./luci-i18n-proton2025-\([a-z-]*[a-z]\)[_-][0-9].*|\1|p' "$RUNNER_TEMP/selection")
+            test "$actual" = "$expected"
           done
 
       - name: Upload ${{ matrix.package_format }} artifact
@@ -263,7 +293,6 @@ jobs:
         with:
           sparse-checkout: |
             CHANGELOG.md
-            CHANGELOG_ru.md
           sparse-checkout-cone-mode: false
 
       - name: Download build artifacts
@@ -276,7 +305,7 @@ jobs:
       - name: Show release files
         run: |
           ls -lah dist
-          test "$(find dist -type f | wc -l)" -eq 10
+          test "$(find dist -type f | wc -l)" -eq 22
           cd dist
           # GitHub replaces ~ with a dot. Fix the asset name before hashing.
           for file in *~rc*.ipk; do
@@ -286,10 +315,6 @@ jobs:
           sha256sum *.ipk *.apk > SHA256SUMS
           sha256sum -c SHA256SUMS
 
-      # The release text was the install instructions only, so the changes of
-      # every release had to be pasted from CHANGELOG.md by hand. Take the
-      # "## [<version>]" section of CHANGELOG_ru.md (first) and CHANGELOG.md
-      # instead; either file may lack it.
       - name: Build release notes
         run: |
           VERSION="${GITHUB_REF_NAME#v}"
@@ -308,52 +333,20 @@ jobs:
 
           # RC tags share the change list with the target stable release.
           VERSION="${VERSION%-rc[0-9]*}"
-          section CHANGELOG_ru.md > "$RUNNER_TEMP/changes-ru.md"
           section CHANGELOG.md > "$RUNNER_TEMP/changes-en.md"
+          test -s "$RUNNER_TEMP/changes-en.md"
 
           {
             echo "## Proton2025 Theme ${GITHUB_REF_NAME}"
-            found=0
-            for lang in ru en; do
-              if grep -q '[^[:space:]]' "$RUNNER_TEMP/changes-$lang.md"; then
-                [ "$found" = 1 ] && printf '\n---\n'
-                echo
-                cat "$RUNNER_TEMP/changes-$lang.md"
-                found=1
-              fi
-            done
-            if [ "$found" = 0 ]; then
-              echo
-              echo "См. / See [CHANGELOG.md](https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/CHANGELOG.md)."
-            fi
+            echo
+            cat "$RUNNER_TEMP/changes-en.md"
+            echo
             if [[ "$GITHUB_REF_NAME" == *-rc* ]]; then
-              echo
-              echo 'Для проверки установите пакет темы из этого релиза вручную. Скрипт установки выбирает стабильный релиз.'
-              echo
               echo 'Install the theme IPK or APK from this prerelease manually. The one-line installer tracks stable releases.'
             else
             cat << 'INSTALL_END'
 
           ---
-
-          ### Установка
-
-          Одна команда по SSH под root. Скрипт определяет менеджер пакетов
-          (`apk` или `opkg`), берёт подходящий файл из этого релиза,
-          устанавливает его и включает тему в LuCI.
-
-          ```bash
-          wget -qO- https://raw.githubusercontent.com/ChesterGoodiny/luci-theme-proton2025/main/install.sh | sh
-          ```
-
-          Удаление:
-
-          ```bash
-          wget -qO- https://raw.githubusercontent.com/ChesterGoodiny/luci-theme-proton2025/main/uninstall.sh | sh
-          ```
-
-          Для ручной установки возьмите точное имя файла из списка ниже:
-          `.apk`, если `command -v apk` выводит путь, иначе `.ipk`.
 
           ### Installation
 
@@ -373,9 +366,8 @@ jobs:
 
           To install by hand, take the exact file name from the assets below:
           `.apk` if `command -v apk` prints a path, `.ipk` otherwise.
-          Install the theme first. German, Spanish, French and Portuguese use separate
-          `luci-i18n-proton2025-*` packages. LuCI fetches the active one after login.
-          Other languages are included in the main theme package.
+          Install the theme first. English is bundled.
+          LuCI fetches the selected language package after login for other languages.
           INSTALL_END
             fi
           } > "$NOTES"
@@ -386,11 +378,6 @@ jobs:
             sed -i -E "s~(^|[[:space:](,])#([0-9]+)~\1${UPSTREAM}#\2~g" "$NOTES"
           fi
 
-          for lang in en ru; do
-            if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/changes-$lang.md"; then
-              echo "::warning::No [${VERSION}] section in the ${lang} changelog"
-            fi
-          done
           cat "$NOTES"
 
       - name: Create Release

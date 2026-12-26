@@ -1,6 +1,6 @@
 # luci-theme-proton2025
 
-Version 1.5.0.1 keeps your density setting when you change presets and shows breadcrumbs only in sidebar mode. German, Spanish, French and Portuguese now use separate language packages.
+English is built in. LuCI downloads the selected translation and its search vocabulary together.
 
 A dark LuCI theme for OpenWrt 23.05+ (ucode) with an optional light mode, a
 built-in page search and theme settings inside the LuCI UI.
@@ -72,9 +72,11 @@ package by hand, take the exact file name from the
 
 ### Language packages
 
-German (de), French (fr), Spanish (es) and Portuguese (pt) are available
-as separate packages named `luci-i18n-proton2025-<code>`. English, Russian,
-Ukrainian, Italian, Polish and both Chinese variants remain bundled.
+Separate `luci-i18n-proton2025-<code>` packages provide German (de), Spanish (es),
+French (fr), Portuguese (pt), Ukrainian (uk), Italian (it), Polish (pl), Simplified
+Chinese (zh-cn), Traditional Chinese (zh-tw) and Russian (ru). For offline use,
+install the matching language package alongside the theme. Russian keyboard layout
+correction and transliteration work even without the Russian package.
 
 The installer fetches the selected translation from the same GitHub release.
 With **Auto**, after a language change or after an upgrade, the first signed-in
@@ -145,13 +147,11 @@ and cached on the router.
   module, with no external dependencies
 - Colour-coded Load Average bars on the status page
 - Automatic styling for third-party packages and custom pages
-- System → **Software** → *Upload Package…* installs several files at once, in
-  one transaction, and on OpenWrt 25.12+ (apk) also packages that are not signed
-  by a trusted key. The stock page runs `apk add` without `--allow-untrusted`, so
-  such uploads fail with `UNTRUSTED signature`
-  ([openwrt/luci#8482](https://github.com/openwrt/luci/issues/8482)). The theme
-  hands the install step to its own `luci.proton-packages` RPC module, which only
-  accepts files the upload step just created (never a name or a URL)
+- System → **Software** → *Upload Package…* installs several files in one
+  transaction. On OpenWrt 25.12+ (apk), signatures are checked by default.
+  The checkbox in the upload dialog allows packages without a trusted signature
+  for that batch only. The enhanced uploader requires LuCI package manager
+  write access. Each upload is bound to the current session and can be used once.
 - 10 interface languages: EN, RU, ZH, DE, UK, ES, PT, PL, FR, IT
 
 The service, temperature and throughput widgets on Status → Overview are no
@@ -299,6 +299,7 @@ Thanks goes to these wonderful people ([emoji key](https://allcontributors.org/d
     <tr>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/228peace"><img src="https://avatars.githubusercontent.com/u/36070060?s=100" width="100px;" alt="228peace"/><br /><sub><b>228peace</b></sub></a><br /><a href="https://github.com/ChesterGoodiny/luci-theme-proton2025/commits?author=228peace" title="Code">💻</a> <a href="https://github.com/ChesterGoodiny/luci-theme-proton2025/pull/116" title="Translation">🌍</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/BalderSKY"><img src="https://avatars.githubusercontent.com/u/176767717?s=100" width="100px;" alt="BalderSKY"/><br /><sub><b>BalderSKY</b></sub></a><br /><a href="https://github.com/ChesterGoodiny/luci-theme-proton2025/commits?author=BalderSKY" title="Code">💻</a> <a href="https://github.com/ChesterGoodiny/luci-theme-proton2025/pull/134/files" title="Tests">⚠️</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/SanzarRehman"><img src="https://avatars.githubusercontent.com/u/47343673?s=100" width="100px;" alt="SanzarRehman"/><br /><sub><b>SanzarRehman</b></sub></a><br /><a href="https://github.com/ChesterGoodiny/luci-theme-proton2025/commits?author=SanzarRehman" title="Code">💻</a></td>
     </tr>
   </tbody>
 </table>

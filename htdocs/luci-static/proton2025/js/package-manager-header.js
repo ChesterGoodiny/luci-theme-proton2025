@@ -13,7 +13,6 @@
   "use strict";
 
   const SCOPE = 'body[data-page="admin-system-package-manager"]';
-  const MARK = 'data-pk-header-decorated';
 
   // --- i18n ---
   // Все подписи страницы берём из нативных узлов LuCI: они уже переведены
@@ -66,7 +65,6 @@
     buildTabs(view);
     buildListCard(view);
     bindExpand(view);
-    bindShortcuts(scope);
     bindCounters(view);
   }
 
@@ -121,10 +119,6 @@
     } else if (btn.classList.contains("cbi-button-neutral")) {
       kind = "opkg";
     } else if (btn.classList.contains("cbi-button-action")) {
-      kind = "upload";
-    } else if (/обновить|update/i.test(text)) {
-      kind = "update";
-    } else if (/загрузить|upload/i.test(text)) {
       kind = "upload";
     }
     while (btn.firstChild) btn.removeChild(btn.firstChild);
@@ -254,9 +248,9 @@
   }
 
   function parseSize(value) {
-    const m = String(value || "").match(/([\d.]+)\s*([A-Za-zА-Яа-я]{1,4})/);
+    const m = String(value || "").match(/(\d+(?:[.,]\d+)?)\s*([A-Za-zА-Яа-я]{1,4})/);
     if (!m) return null;
-    const num = parseFloat(m[1]);
+    const num = Number(m[1].replace(",", "."));
     if (isNaN(num)) return null;
     return { value: num, unit: m[2], bytes: num * sizeFactor(m[2]) };
   }
@@ -272,7 +266,7 @@
     let pctVal = pm ? parseInt(pm[1], 10) : 0;
 
     // пары «число единица»: первая — занято, вторая — всего, третья — свободно
-    const pairs = title.match(/[\d.]+\s*[A-Za-zА-Яа-я]{1,4}/g) || [];
+    const pairs = title.match(/\d+(?:[.,]\d+)?\s*[A-Za-zА-Яа-я]{1,4}/g) || [];
     const used = pairs.length >= 2 ? parseSize(pairs[0]) : null;
     const total = pairs.length >= 2 ? parseSize(pairs[1]) : null;
     const freeSize = pairs.length >= 3 ? parseSize(pairs[2]) : null;
@@ -404,7 +398,7 @@
         // Пропускаем кнопки в группах фильтра/установки (с input) и пагинацию
         const holder = btn.closest(".control-group");
         if (holder && holder.querySelector("input")) return;
-        if (/«|»|prev|next/i.test(btn.textContent || "")) return;
+        if (btn.closest(".pagination, .pager, .cbi-page-actions") || /[«»]/.test(btn.textContent || "")) return;
         decorateActionButton(btn);
         actions.appendChild(btn);
       });
@@ -557,7 +551,7 @@
     return 0;
   }
 
-  // То же для OpenWrt 25.12+ (apk): view сравнивает только числа, без суффиксов.
+  // То же для OpenWrt 25.12+ (apk): view сравнивает все группы цифр, включая цифры в хеше.
   function compareApkVersion(val, ref) {
     const nums = function (v) { return (v || "").split(/[^0-9]+/).filter(Boolean).map(Number); };
     const v = nums(val), r = nums(ref);
@@ -571,13 +565,13 @@
   // OpenWrt 25.12+: apk query --format json отдаёт массив объектов
   // (как parseApkQueryJson() во view-скрипте).
   function parsePkgJson(text) {
-    const dest = { pkgs: {}, apk: true };
+    const dest = { pkgs: Object.create(null), apk: true };
     let list;
     try { list = JSON.parse(text); } catch (e) { return dest; }
     if (!Array.isArray(list)) return dest;
     list.forEach(function (item) {
-      if (!item || !item.name) return;
-      const pkg = { name: item.name, version: item.version };
+      if (!item || typeof item.name !== "string" || !item.name) return;
+      const pkg = { name: item.name, version: typeof item.version === "string" ? item.version : "" };
       if (Array.isArray(item.status) && item.status.indexOf("installed") !== -1) pkg.installed = true;
       dest.pkgs[pkg.name] = pkg;
     });
@@ -587,11 +581,12 @@
   // Разбор станз opkg (те же правила, что parseList во view: значение
   // «Package:» начинает новую станзу, пустая строка — коммитит её).
   function parsePkgStanzas(text) {
-    const dest = { pkgs: {} };
+    const dest = { pkgs: Object.create(null) };
     if (typeof text !== "string" || !text) return dest;
     if (text.trim().charAt(0) === "[") return parsePkgJson(text);
 
-    const re = /([^\n]*)\n/g;
+    if (!text.endsWith("\n\n")) text += "\n\n";
+    const re = /([^\r\n]*)\r?\n/g;
     let pkg = null, key = null, val = null, m;
     while ((m = re.exec(text)) !== null) {
       if (/^\s/.test(m[1])) {
@@ -632,13 +627,14 @@
     // Таблица скрывает luci-i18n-* по радио «Отображать пакеты локализации LuCI»:
     // none — скрыть все, all — показать все, lang — только base-* и текущие языки.
     const radio = document.querySelector('#view input[name="filter_i18n"]:checked');
+    const basePrefix = "luci-i18n-base-";
     const mode = radio ? radio.value : "none";
     let langRe = null;
     if (mode === "lang") {
       const langs = ["en"];
       if (inst) {
         for (const name in inst.pkgs) {
-          if (name.indexOf("luci-i18n-base-") === 0) langs.push(name.substring(15));
+          if (name.startsWith(basePrefix)) langs.push(name.slice(basePrefix.length));
         }
       }
       langRe = new RegExp("^luci-i18n-(base-.+|.+-(" + langs.join("|") + "))$");
@@ -709,18 +705,20 @@
     fs.__pkCounters = true;
 
     const orig = fs.exec_direct;
+    const latest = { available: 0, installed: 0 };
     fs.exec_direct = function (cmd, args) {
-      const out = orig.apply(fs, arguments);
-      try {
-        const kind = Array.isArray(args) ? args[0] : null;
-        if ((kind === "list-available" || kind === "list-installed") &&
-            out && typeof out.then === "function") {
-          out.then(function (data) {
-            PKG_MAPS[kind === "list-available" ? "available" : "installed"] = parsePkgStanzas(data);
-            refreshTabCounts();
-          }).catch(function () { /* данные не пришли — счётчики не трогаем */ });
-        }
-      } catch (e) { /* декорация не должна ломать страницу */ }
+      const out = orig.apply(this, arguments);
+      if (cmd !== "/usr/libexec/package-manager-call" || !Array.isArray(args)) return out;
+      const key = args[0] === "list-available" ? "available" :
+        args[0] === "list-installed" ? "installed" : null;
+      if (!key || !out || typeof out.then !== "function") return out;
+      const id = ++latest[key];
+      PKG_MAPS[key] = null;
+      out.then(function (data) {
+        if (latest[key] !== id) return;
+        PKG_MAPS[key] = parsePkgStanzas(data);
+        refreshTabCounts();
+      }).catch(function () { /* Keep LuCI's original promise and error handling. */ });
       return out;
     };
     return true;
@@ -812,33 +810,22 @@
   }
 
   // ===== ГОРЯЧАЯ КЛАВИША "/" для поиска =====
-  function bindShortcuts(scope) {
-    window.addEventListener("keydown", function (e) {
-      if (e.key !== "/") return;
-      if (!scope.contains(document.activeElement)) return;
-      const tag = (document.activeElement && document.activeElement.tagName) || "";
-      if (/INPUT|TEXTAREA|SELECT/.test(tag)) return;
-      e.preventDefault();
-      const input = scope.querySelector(".pk-search input");
-      if (input) input.focus();
-    });
-  }
+  window.addEventListener("keydown", function (e) {
+    if (e.key !== "/" || e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey) return;
+    const input = document.querySelector(SCOPE + " .pk-search input");
+    if (!input || !input.getClientRects().length) return;
+    const active = document.activeElement;
+    if (active && (active.isContentEditable || active.matches("input, textarea, select, [role=textbox], #modal_overlay *"))) return;
+    e.preventDefault();
+    input.focus();
+  });
 
   // ===== HOOK: SPA-навигация =====
   function attachPageObserver() {
     const bodyObserver = new MutationObserver(function (mutations) {
       for (let i = 0; i < mutations.length; i++) {
         if (mutations[i].attributeName === "data-page") {
-          const page = document.body.getAttribute("data-page");
-          if (page === "admin-system-package-manager") {
-            // Сбрасываем метку для повторной инициализации
-            const scope = document.querySelector(SCOPE);
-            if (scope) scope.removeAttribute(MARK);
-            setTimeout(init, 50);
-          } else {
-            const scope = document.querySelector(SCOPE);
-            if (scope) scope.removeAttribute(MARK);
-          }
+          if (document.querySelector(SCOPE)) init();
           break;
         }
       }
@@ -866,7 +853,7 @@
   }
   document.addEventListener("luci-loaded", init);
   document.addEventListener("luci-loaded", installCounterHook);
-  document.addEventListener("proton-spa-navigated", init);
+  window.addEventListener("proton-spa-navigated", init);
 
   // Ставим перехват ДО того, как view начнёт грузить списки
   installCounterHook();

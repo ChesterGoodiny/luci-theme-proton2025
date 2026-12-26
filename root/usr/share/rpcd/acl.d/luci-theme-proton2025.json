@@ -1,6 +1,6 @@
 {
     "luci-theme-proton2025": {
-        "description": "Proton2025 theme - temperature sensors, theme settings, search cache and package upload",
+        "description": "Proton2025 theme - temperature sensors, theme settings, and search cache",
         "read": {
             "ubus": {
                 "luci.proton-temp": [
@@ -59,17 +59,41 @@
                     "saveCacheChunk",
                     "commitCache",
                     "clearCache"
-                ],
-                "luci.proton-packages": [
-                    "installLocal",
-                    "cleanup"
                 ]
             },
             "uci": [
                 "proton2025"
-            ],
+            ]
+        }
+    },
+    "luci-app-package-manager": {
+        "description": "Grant access to package management",
+        "write": {
+            "ubus": {
+                "luci.proton-packages": [
+                    "probe",
+                    "begin",
+                    "installLocal",
+                    "cleanup"
+                ]
+            },
             "file": {
-                "/tmp/proton-upload-*": [
+                "/tmp/proton-upload-????????????????????????????????/[1-9].ipk": [
+                    "write"
+                ],
+                "/tmp/proton-upload-????????????????????????????????/[12][0-9].ipk": [
+                    "write"
+                ],
+                "/tmp/proton-upload-????????????????????????????????/3[0-2].ipk": [
+                    "write"
+                ],
+                "/tmp/proton-upload-????????????????????????????????/[1-9].apk": [
+                    "write"
+                ],
+                "/tmp/proton-upload-????????????????????????????????/[12][0-9].apk": [
+                    "write"
+                ],
+                "/tmp/proton-upload-????????????????????????????????/3[0-2].apk": [
                     "write"
                 ]
             }

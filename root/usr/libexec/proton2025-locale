@@ -7,6 +7,12 @@ case "$lang" in
     fr) dict=FR-fr ;;
     es) dict=ES-es ;;
     pt) dict=PT-pt ;;
+    ru) dict=RU-ru ;;
+    uk) dict=UK-uk ;;
+    it) dict=IT-it ;;
+    pl) dict=PL-pl ;;
+    zh-cn) dict=ZH-zh ;;
+    zh-tw) dict=ZH-tw ;;
     *) exit 1 ;;
 esac
 dir=/www/luci-static/proton2025/i18n
@@ -64,8 +70,30 @@ failure=changed
 failure=install
 publish installing
 case "$file" in
-    *.apk) apk add --allow-untrusted "$tmp/$file" ;;
-    *.ipk) opkg install "$tmp/$file" ;;
+    *.apk)
+        apk add --allow-untrusted "$tmp/$file"
+        # An identical package can be a no-op even if its files were lost.
+        if [ ! -s "$dir/packs/$dict.js" ] || [ "$(cat "$dir/packs/$lang.version" 2>/dev/null)" != "$version" ]; then
+            apk info -v "$pkg" | grep -Fxq "$pkg-$version" || exit 1
+            mkdir "$tmp/repair"
+            apk --allow-untrusted extract --destination "$tmp/repair" "$tmp/$file"
+            mkdir -p "$dir/packs"
+            for item in "$dict.js" "$lang.version"; do
+                cp -p "$tmp/repair$dir/packs/$item" "$dir/packs/$item"
+            done
+        fi ;;
+    *.ipk)
+        installed=$(opkg list-installed "$pkg" | awk -v name="$pkg" '$1 == name {print $3; exit}')
+        target="${version%-r*}-${version##*-r}"
+        set --
+        case "$installed" in
+            '') ;;
+            "$target"|"$version") set -- --force-reinstall ;;
+            *) if opkg compare-versions "$installed" '>>' "$target"; then
+                   set -- --force-downgrade
+               fi ;;
+        esac
+        opkg "$@" install "$tmp/$file" ;;
 esac
 [ -s "$dir/packs/$dict.js" ] && [ "$(cat "$dir/packs/$lang.version")" = "$version" ] || exit 1
 failure=

@@ -33,10 +33,15 @@
     const actions = pages[document.body.dataset.page];
     if (!actions) return;
 
-    const translate = typeof window._ === "function" ? window._ : (key) => key;
-    const byLabel = new Map(
-      actions.map(([key, action, signal]) => [translate(key), { action, signal }]),
-    );
+    const byLabel = new Map();
+    for (const [key, action, signal] of actions) {
+      const match = { action, signal };
+      byLabel.set(key, match);
+      if (window.L && typeof window.L.tr === "function")
+        byLabel.set(window.L.tr(key), match);
+      if (typeof window._ === "function") byLabel.set(window._(key), match);
+      if (typeof window.protonT === "function") byLabel.set(window.protonT(key), match);
+    }
 
     content
       .querySelectorAll("#view .table .tr button:not([data-proton-system-action])")
@@ -845,14 +850,14 @@
     wrapBtn.className = "proton-log-btn";
     wrapBtn.title = tr("Word Wrap") + " (W)";
     wrapBtn.innerHTML = "⏎";
-    wrapBtn.setAttribute("aria-label", "Toggle word wrap");
+    wrapBtn.setAttribute("aria-label", tr("Toggle word wrap"));
     actions.appendChild(wrapBtn);
 
     var tsBtn = document.createElement("button");
     tsBtn.className = "proton-log-btn";
     tsBtn.title = tr("Hide Timestamps") + " (T)";
     tsBtn.innerHTML = "🕐";
-    tsBtn.setAttribute("aria-label", "Toggle timestamps");
+    tsBtn.setAttribute("aria-label", tr("Toggle timestamps"));
     actions.appendChild(tsBtn);
 
     var sep = document.createElement("span");
@@ -863,14 +868,14 @@
     copyBtn.className = "proton-log-btn";
     copyBtn.title = tr("Copy Log") + " (Ctrl+C)";
     copyBtn.innerHTML = "📋";
-    copyBtn.setAttribute("aria-label", "Copy log to clipboard");
+    copyBtn.setAttribute("aria-label", tr("Copy log to clipboard"));
     actions.appendChild(copyBtn);
 
     var dlBtn = document.createElement("button");
     dlBtn.className = "proton-log-btn";
     dlBtn.title = tr("Download Log") + " (Ctrl+S)";
     dlBtn.innerHTML = "💾";
-    dlBtn.setAttribute("aria-label", "Download log");
+    dlBtn.setAttribute("aria-label", tr("Download log"));
     actions.appendChild(dlBtn);
 
     var sep2 = document.createElement("span");
@@ -881,21 +886,21 @@
     topBtn.className = "proton-log-btn";
     topBtn.title = tr("Scroll to Top") + " (Home)";
     topBtn.innerHTML = "↑";
-    topBtn.setAttribute("aria-label", "Scroll to top");
+    topBtn.setAttribute("aria-label", tr("Scroll to top"));
     actions.appendChild(topBtn);
 
     var bottomBtn = document.createElement("button");
     bottomBtn.className = "proton-log-btn";
     bottomBtn.title = tr("Scroll to Bottom") + " (End)";
     bottomBtn.innerHTML = "↓";
-    bottomBtn.setAttribute("aria-label", "Scroll to bottom");
+    bottomBtn.setAttribute("aria-label", tr("Scroll to bottom"));
     actions.appendChild(bottomBtn);
 
     var fsBtn = document.createElement("button");
     fsBtn.className = "proton-log-btn";
     fsBtn.title = tr("Fullscreen Mode") + " (F11)";
     fsBtn.innerHTML = "⛶";
-    fsBtn.setAttribute("aria-label", "Toggle fullscreen");
+    fsBtn.setAttribute("aria-label", tr("Toggle fullscreen"));
     actions.appendChild(fsBtn);
 
     toolbar.appendChild(actions);
@@ -1047,7 +1052,7 @@
     var viewer = document.createElement("div");
     viewer.className = "proton-log-viewer";
     viewer.setAttribute("role", "log");
-    viewer.setAttribute("aria-label", "Log viewer");
+    viewer.setAttribute("aria-label", tr("Log viewer"));
     viewer.setAttribute("tabindex", "0");
     viewer.innerHTML = renderParsedLines(result.parsed, 0, gutterWidth);
     wrapper.appendChild(viewer);

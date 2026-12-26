@@ -1,6 +1,6 @@
 # luci-theme-proton2025
 
-В версии 1.5.0.1 пресеты сохраняют выбранную плотность интерфейса, а хлебные крошки видны только с боковым меню. Немецкий, испанский, французский и португальский переводы вынесены в отдельные пакеты.
+В тему встроен английский язык. LuCI загружает выбранный перевод вместе со словарём поиска.
 
 Тёмная тема для LuCI (OpenWrt 23.05+, ucode) с опциональным светлым режимом,
 встроенным поиском по страницам и настройками темы прямо в интерфейсе LuCI.
@@ -71,9 +71,12 @@ wget -qO- https://raw.githubusercontent.com/ChesterGoodiny/luci-theme-proton2025
 
 ### Языковые пакеты
 
-Немецкий (de), французский (fr), испанский (es) и португальский (pt) доступны
-отдельными пакетами `luci-i18n-proton2025-<код>`. В тему входят английский,
-русский, украинский, итальянский, польский и оба варианта китайского.
+В отдельных пакетах `luci-i18n-proton2025-<код>` доступны немецкий (de),
+испанский (es), французский (fr), португальский (pt), украинский (uk),
+итальянский (it), польский (pl), упрощённый китайский (zh-cn) и традиционный
+китайский (zh-tw), а также русский (ru). Для установки без интернета скачайте
+пакет перевода той же версии вместе с темой. Исправление русской раскладки
+и транслитерация работают и без русского пакета.
 
 Установщик скачивает выбранный перевод из того же релиза GitHub. В режиме
 **Auto**, после смены языка или обновления темы LuCI при первом входе
@@ -144,13 +147,12 @@ LuCI. Он терпим к опечаткам, понимает перепута
   без внешних зависимостей
 - Load Average с цветовой индикацией и прогресс-барами на странице состояния
 - Автоматическая стилизация сторонних пакетов и кастомных страниц
-- System → **Software** → *Upload Package…* ставит сразу несколько файлов одной
-  транзакцией, а на OpenWrt 25.12+ (apk) ещё и пакеты без подписи доверенным
-  ключом. Стандартная страница запускает `apk add` без `--allow-untrusted`, и такая
-  загрузка падает с `UNTRUSTED signature`
-  ([openwrt/luci#8482](https://github.com/openwrt/luci/issues/8482)). Тема
-  передаёт установку собственному RPC-модулю `luci.proton-packages`, который
-  принимает только файлы, только что созданные шагом загрузки (не имя и не URL)
+- System → **Software** → *Upload Package…* ставит несколько файлов одной
+  транзакцией. На OpenWrt 25.12+ (apk) подписи проверяются по умолчанию.
+  Для пакетов без доверенной подписи можно поставить галочку в диалоге
+  загрузки. Исключение действует только на выбранные файлы в этой операции.
+  Потребуются права записи менеджера пакетов LuCI. Сервер привязывает загрузку
+  к текущей сессии и принимает её идентификатор только один раз.
 - 10 языков интерфейса: EN, RU, ZH, DE, UK, ES, PT, PL, FR, IT
 
 Виджеты сервисов, температуры и трафика на Status → Overview больше не входят в
@@ -309,6 +311,7 @@ Copyright 2025-2026 ChesterGoodiny.
     <tr>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/228peace"><img src="https://avatars.githubusercontent.com/u/36070060?s=100" width="100px;" alt="228peace"/><br /><sub><b>228peace</b></sub></a><br /><a href="https://github.com/ChesterGoodiny/luci-theme-proton2025/commits?author=228peace" title="Code">💻</a> <a href="https://github.com/ChesterGoodiny/luci-theme-proton2025/pull/116" title="Translation">🌍</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/BalderSKY"><img src="https://avatars.githubusercontent.com/u/176767717?s=100" width="100px;" alt="BalderSKY"/><br /><sub><b>BalderSKY</b></sub></a><br /><a href="https://github.com/ChesterGoodiny/luci-theme-proton2025/commits?author=BalderSKY" title="Code">💻</a> <a href="https://github.com/ChesterGoodiny/luci-theme-proton2025/pull/134/files" title="Tests">⚠️</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://github.com/SanzarRehman"><img src="https://avatars.githubusercontent.com/u/47343673?s=100" width="100px;" alt="SanzarRehman"/><br /><sub><b>SanzarRehman</b></sub></a><br /><a href="https://github.com/ChesterGoodiny/luci-theme-proton2025/commits?author=SanzarRehman" title="Code">💻</a></td>
     </tr>
   </tbody>
 </table>

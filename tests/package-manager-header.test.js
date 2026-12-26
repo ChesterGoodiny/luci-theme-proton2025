@@ -114,7 +114,7 @@ test("counts packages from apk JSON lists", async () => {
     { name: "curl", version: "8.17.0-r1" },
     { name: "dnsmasq", version: "2.91-r3" },
     { name: "htop", version: "3.4.1-r1" },
-    // LuCI shows no update when only the commit hash differs
+    // LuCI compares numeric runs in the hash too: 1 is below 9.
     { name: "luci-base", version: "26.100.1~b1b1b1b" },
     { name: "luci-i18n-base-ru", version: "26.1" }
   ];
@@ -141,4 +141,38 @@ test("counts packages from opkg stanzas", async () => {
 
 test("shows zero counts for a broken apk JSON list", async () => {
   assert.deepEqual(await countTabs("[{", "[]"), { available: 0, installed: 0, updates: 0 });
+});
+
+test("matches LuCI 25.12 when the hash has larger numeric groups", async () => {
+  const available = [{ name: "luci-base", version: "26.100.1~a9a9a9a" }];
+  const installed = [{ name: "luci-base", version: "26.100.1~b1b1b1b", status: ["installed"] }];
+  assert.equal((await countTabs(JSON.stringify(available), JSON.stringify(installed))).updates, 1);
+});
+
+test("handles a final opkg record without a blank line and CRLF", async () => {
+  const available = "Package: curl\r\nVersion: 2\r\n\r\nPackage: htop\r\nVersion: 1";
+  const installed = "Package: curl\nVersion: 1\nStatus: install ok installed";
+  assert.deepEqual(await countTabs(available, installed), { available: 2, installed: 1, updates: 1 });
+});
+
+test("ignores unrelated commands and stale replies without changing the caller's promise", async () => {
+  const { patchFsCounter, TAB_COUNTS } = loadInternals();
+  let resolveFirst;
+  const first = new Promise(resolve => { resolveFirst = resolve; });
+  const replies = [first, Promise.resolve("[]"), Promise.resolve('[{"name":"curl","version":"2"}]'), Promise.resolve("[]")];
+  const fs = { exec_direct() { assert.equal(this, fs); return replies.shift(); } };
+  patchFsCounter(fs);
+  const cmd = "/usr/libexec/package-manager-call";
+  assert.equal(fs.exec_direct(cmd, ["list-available"]), first);
+  await fs.exec_direct(cmd, ["list-installed"]);
+  await fs.exec_direct(cmd, ["list-available"]);
+  await fs.exec_direct("/other", ["list-available"]);
+  resolveFirst("[]");
+  await new Promise(setImmediate);
+  assert.deepEqual({ ...TAB_COUNTS }, { available: 1, installed: 0, updates: 0 });
+});
+
+test("uses localized decimal commas in disk space", () => {
+  const result = renderDiskTitle("75% (65,68 MiB / 86,91 MiB, 21,23 MiB)");
+  assert.equal(result.label.innerHTML, "<b>21.23 MiB</b> free");
 });

@@ -366,7 +366,7 @@ return baseclass.extend({
             <summary>${icon("css")}${t("Custom CSS")}</summary>
             <div class="cbi-value">
               <div class="cbi-value-field">
-                <textarea id="proton-custom-css-input" aria-label="${t('Custom CSS')}" class="cbi-input-textarea proton-custom-css-input" rows="4" maxlength="16384" placeholder="/* Optional custom CSS rules */">${escHtml(
+                <textarea id="proton-custom-css-input" aria-label="${t('Custom CSS')}" class="cbi-input-textarea proton-custom-css-input" rows="4" maxlength="16384" placeholder="/* ${escHtml(t("Optional custom CSS rules"))} */">${escHtml(
                   settings.customCss,
                 )}</textarea>
                 <div style="margin-top: 8px; display: flex; gap: 8px; align-items: center;">
@@ -590,7 +590,7 @@ return baseclass.extend({
               <div class="cbi-value-description proton-update-meta">
                 <div id="proton-locale-row" hidden>
                   <span id="proton-locale-status" role="status"></span>
-                  <button type="button" class="cbi-button cbi-button-action" id="proton-locale-retry" hidden>Retry</button>
+                  <button type="button" class="cbi-button cbi-button-action" id="proton-locale-retry" hidden>${t("Retry")}</button>
                 </div>
                 <div>${t("Current version")}: <strong id="proton-update-current">—</strong></div>
                 <div>${t("Latest version")}: <strong id="proton-update-latest">—</strong></div>
@@ -1207,22 +1207,22 @@ return baseclass.extend({
           return result?.result?.[1] || null;
         };
 
-        const locale = document.documentElement.lang.toLowerCase().split(/[-_]/)[0];
-        if (["de", "es", "fr", "pt"].includes(locale)) {
+        const locale = document.body.dataset.protonLocale;
+        if (locale) {
           const row = document.getElementById("proton-locale-row");
           const status = document.getElementById("proton-locale-status");
           const retry = document.getElementById("proton-locale-retry");
           const missing = document.body.dataset.protonMissingLocale;
           const errors = {
-            metadata: "Cannot download release checksums. Check connectivity.",
-            asset: "Package or SHA-256 digest unavailable.",
-            download: "Download failed. Check connectivity.",
-            checksum: "Checksum mismatch. Package rejected.",
-            changed: "Theme version changed. Reload this page.",
-            install: "Install failed. Check free space and the package manager.",
-            timeout: "Installation timed out.",
-            offline: "LuCI is unreachable.",
-            denied: "Theme update permission required.",
+            metadata: t("Cannot download release checksums. Check connectivity."),
+            asset: t("Package or SHA-256 digest unavailable."),
+            download: t("Download failed. Check connectivity."),
+            checksum: t("Checksum mismatch. Package rejected."),
+            changed: t("Theme version changed. Reload this page."),
+            install: t("Install failed. Check free space and the package manager."),
+            timeout: t("Installation timed out."),
+            offline: t("LuCI is unreachable."),
+            denied: t("Theme update permission required."),
           };
           let timer;
           const render = (text, canRetry = false) => {
@@ -1239,24 +1239,24 @@ return baseclass.extend({
             if (state === "installed") {
               const size = (result.bytes / 1024).toFixed(1);
               render(`${t("Installed")} · ${result.version} · ${size} KiB` +
-                (missing ? " · Reload to apply" : ""));
+                (missing ? " · " + t("Reload to apply") : ""));
             } else if (state === "preview") {
-              render(`Test build · Install luci-i18n-proton2025-${locale} from the same ZIP. Using English.`);
+              render(t("Test build. Install %s from the same ZIP.").replace("%s", "luci-i18n-proton2025-" + locale) + " " + t("Using English."));
             } else if (attempt < 45 && (["downloading", "installing"].includes(state) ||
                        (state === "missing" && attempt < 3))) {
-              render(state === "installing" ? "Installing…" : "Checking…");
+              render(state === "installing" ? t("Installing…") : t("Checking…"));
               timer = setTimeout(() => refresh(attempt + 1), 2000);
             } else {
-              render((errors[state] || "Translation unavailable.") +
-                (missing ? " Using English." : ""), !!missing);
+              render((errors[state] || t("Translation unavailable.")) +
+                (missing ? " " + t("Using English.") : ""), !!missing);
             }
           };
           retry.addEventListener("click", async () => {
             clearTimeout(timer);
-            render("Checking…");
+            render(t("Checking…"));
             const state = await window.protonSettingsSync?.syncMissingLocale(true);
             if (errors[state]) {
-              render(errors[state] + " Using English.", true);
+              render(errors[state] + " " + t("Using English."), true);
               return;
             }
             timer = setTimeout(() => refresh(), 750);
