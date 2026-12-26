@@ -669,7 +669,74 @@
     );
   }
 
+  // LuCI 25 owns polling and persistence. Older views only have h3 + div.
+  function decorateSection(section) {
+    const heading = section.querySelector(":scope > h3, :scope > .cbi-title > h3");
+    if (!heading || heading.querySelector("[data-proton-fold]")) return;
+    const native = heading.querySelector('[data-indicator="poll-status"][data-clickable]');
+    const panel = (native ? heading.parentElement : heading).nextElementSibling;
+    if (!panel || panel.tagName !== "DIV" || (!native && heading.children.length)) return;
+
+    const name = heading.firstChild?.textContent.trim();
+    if (!name) return;
+    const control = native || document.createElement("button");
+    const render = (collapsed) => {
+      const label = t(collapsed ? "Expand %s" : "Collapse %s").replace("%s", () => name);
+      section.toggleAttribute("data-proton-folded", collapsed);
+      control.setAttribute("aria-expanded", String(!collapsed));
+      control.setAttribute("aria-label", label);
+      control.title = label;
+    };
+
+    heading.classList.add("proton-fold-heading");
+    control.setAttribute("data-proton-fold", "");
+    if (native) {
+      // LuCI rewrites the class and first text node on every toggle.
+      native.setAttribute("role", "button");
+      native.tabIndex = 0;
+      const sync = () => render(native.dataset.style === "active");
+      new MutationObserver(sync).observe(native, { attributes: true, attributeFilter: ["data-style"] });
+      native.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        if (!event.repeat) {
+          native.click();
+          native.focus({ preventScroll: true });
+        }
+      });
+      sync();
+    } else {
+      const key = "proton-overview-fold:" + name;
+      control.type = "button";
+      heading.appendChild(control);
+      try {
+        panel.hidden = localStorage.getItem(key) === "1";
+      } catch (_) { /* Storage is optional. */ }
+      render(panel.hidden);
+      control.addEventListener("click", () => {
+        panel.hidden = !panel.hidden;
+        render(panel.hidden);
+        try {
+          if (panel.hidden) localStorage.setItem(key, "1");
+          else localStorage.removeItem(key);
+        } catch (_) { /* Keep the control usable without storage. */ }
+      });
+    }
+  }
+
+  // Observe only the list of sections, never the frequently refreshed tables.
+  const sectionObserver = new MutationObserver(initSectionControls);
+  function initSectionControls() {
+    sectionObserver.disconnect();
+    const view = document.querySelector('body[data-page="admin-status-overview"] #view');
+    if (!view) return;
+    view.querySelectorAll(":scope > .cbi-section").forEach(decorateSection);
+    sectionObserver.observe(view, { childList: true });
+  }
+  window.addEventListener("proton-spa-navigated", initSectionControls);
+
   function initOverviewDecorations() {
+    initSectionControls();
     initOverviewArchitectureEnhancement();
     initLoadAverageEnhancement();
     initChannelAnalysisEnhancements();

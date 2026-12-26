@@ -149,6 +149,8 @@ window.ProtonTranslations = {
   "Desktop Menu Layout": "Меню на ПК",
   "Top navigation": "Горизонтальне (згори)",
   "Side panel": "Бічна панель",
+  "Collapse %s": "Згорнути «%s»",
+  "Expand %s": "Розгорнути «%s»",
   "Collapse menu": "Згорнути меню",
   "Expand menu": "Розгорнути меню",
   "Where the main menu is placed on desktop screens. Mobile always uses the slide-out menu.":

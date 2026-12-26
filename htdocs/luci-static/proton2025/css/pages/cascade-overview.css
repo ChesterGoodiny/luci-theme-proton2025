@@ -1,3 +1,79 @@
+/* Overview section controls, including LuCI's native poll toggle. */
+#view .cbi-section .proton-fold-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--proton-fg);
+    margin: 0 0 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--proton-border);
+}
+
+#view .cbi-section[data-proton-folded] .proton-fold-heading {
+    margin-bottom: 0;
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+#view .proton-fold-heading [data-proton-fold] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    min-width: 0 !important;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    font-size: 0;
+    color: var(--proton-muted);
+    background: var(--proton-border-light);
+    border: 1px solid var(--proton-border);
+    border-radius: 9px;
+    box-shadow: none;
+    cursor: pointer;
+}
+
+#view .proton-fold-heading [data-proton-fold]::after {
+    content: "";
+    width: 16px;
+    height: 16px;
+    background: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M4.5 11 10 5.5 15.5 11M6.5 15h7' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+#view .proton-fold-heading [aria-expanded="false"]::after {
+    transform: rotate(180deg);
+}
+
+#view .proton-fold-heading [data-proton-fold]:is(:hover, :focus-visible) {
+    color: var(--proton-accent);
+    border-color: rgba(var(--proton-accent-rgb), 0.4);
+    background: rgba(var(--proton-accent-rgb), 0.1);
+}
+
+#view .proton-fold-heading [data-proton-fold]:focus-visible {
+    outline: 2px solid var(--proton-accent);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    html:not(.proton-no-animations) .proton-fold-heading [data-proton-fold]::after {
+        transition: transform 160ms ease;
+    }
+}
+
+@media (pointer: coarse) {
+    #view .proton-fold-heading [data-proton-fold] {
+        width: 36px;
+        height: 36px;
+    }
+}
+
 body[data-page="admin-status-overview"] .cbi-section>div>div[style*="display:grid"]>.ifacebox .cbi-tooltip-container {
     position: relative;
 }

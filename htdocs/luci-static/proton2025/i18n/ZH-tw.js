@@ -144,6 +144,8 @@ window.ProtonTranslations = {
   "Desktop Menu Layout": "桌面端選單佈局",
   "Top navigation": "顶部導覽",
   "Side panel": "側邊欄",
+  "Collapse %s": "收合%s",
+  "Expand %s": "展開%s",
   "Collapse menu": "折叠選單",
   "Expand menu": "展開選單",
   "Where the main menu is placed on desktop screens. Mobile always uses the slide-out menu.":
