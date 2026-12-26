@@ -37,8 +37,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      - name: Check search dictionaries and quick actions
-        run: node --test tests/search-actions.test.js tests/locale-parity.test.js
+      - name: Check translations, quick actions and package manager
+        run: node --test tests/search-actions.test.js tests/locale-parity.test.js tests/package-manager-header.test.js
 
       - name: Resolve package version
         run: |
