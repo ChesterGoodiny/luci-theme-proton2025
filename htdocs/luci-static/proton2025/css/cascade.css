@@ -2144,9 +2144,15 @@ body[data-page="admin-status-routes"] #view .cbi-section {
     container-type: inline-size;
 }
 
+body[data-page="admin-status-routes"] #view table.table td {
+    overflow-wrap: anywhere;
+}
+
 @container (max-width: 720px) {
     body[data-page="admin-status-routes"] #view table.table :is(th, td) {
         padding-inline: 6px;
+    }
+    body[data-page="admin-status-routes"] #view table.table th {
         overflow-wrap: anywhere;
     }
 }
