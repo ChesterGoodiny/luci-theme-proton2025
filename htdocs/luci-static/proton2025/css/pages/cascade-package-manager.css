@@ -624,6 +624,7 @@ body[data-page="admin-system-package-manager"] .pk-seg-btn.is-on {
    Обёртку .pk-list-card собирает JS переносом нативных узлов (pager,
    таблица, pager), чтобы не зависеть от :has() в старых браузерах. */
 body[data-page="admin-system-package-manager"] .pk-list-card {
+  container-type: inline-size;
   background: var(--proton-bg-secondary);
   border: 1px solid var(--proton-border);
   border-radius: var(--proton-radius-lg);
@@ -705,6 +706,50 @@ body[data-page="admin-system-package-manager"] .pk-list-card #packages .tr.cbi-s
 
 body[data-page="admin-system-package-manager"] .pk-list-card #packages .tr:hover {
   background: rgba(var(--proton-accent-rgb), 0.05);
+}
+
+/* Keep column headings readable when the sidebar reduces the table width. */
+@media (min-width: 801px) {
+  @container (max-width: 820px) {
+    #packages .tr > :is(.td, .th):nth-child(n) {
+      padding-inline: 8px !important;
+    }
+    #packages .tr > :is(.td, .th).col-1:nth-child(3) {
+      flex-basis: 118px !important;
+    }
+  }
+}
+
+/* LuCI copies the first column's classes to its single placeholder cell. */
+#packages .tr.placeholder > .td:first-child {
+  flex: 1 1 100% !important;
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+  max-width: none !important;
+  padding-block: 2.5rem !important;
+  display: block !important;
+  text-align: center !important;
+  font-weight: normal !important;
+  color: var(--proton-muted);
+  overflow-wrap: anywhere !important;
+}
+
+#packages .tr.placeholder > .td:first-child::before {
+  content: none !important;
+}
+
+#packages .placeholder .spinning {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75em;
+  padding-left: 0 !important;
+  margin: 0;
+}
+
+#packages .placeholder .spinning::before {
+  position: static;
+  flex: none;
+  margin: 0;
 }
 
 /* [C] Колонка «Версия»: тема красит .version в лёгкий акцентный тон —

@@ -7285,7 +7285,7 @@ body.modal-overlay-active #modal_overlay {
 
 #packages .tr {
     display: flex !important;
-    align-items: stretch !important;
+    align-items: center !important;
     padding: 0 !important;
     border-bottom: 1px solid var(--proton-border-light);
     gap: 0 !important;
@@ -7345,7 +7345,7 @@ body.modal-overlay-active #modal_overlay {
 
 #packages .tr.cbi-section-table-titles {
     background: linear-gradient(135deg, var(--proton-bg-tertiary) 0%, var(--proton-bg-secondary) 100%);
-    border-bottom: 3px solid var(--proton-accent);
+    border-bottom: 1px solid var(--proton-border);
     font-weight: 600;
     font-size: 0.75rem;
     text-transform: uppercase;
@@ -7367,8 +7367,8 @@ body.modal-overlay-active #modal_overlay {
     min-width: 0 !important;
     padding: 12px 16px !important;
     display: block !important;
-    border-right: 1px solid var(--proton-border-light) !important;
-    word-break: break-word !important;
+    border-right: 0 !important;
+    word-break: normal !important;
     word-wrap: break-word !important;
     overflow-wrap: break-word !important;
     white-space: normal !important;
@@ -7383,7 +7383,7 @@ body.modal-overlay-active #modal_overlay {
 
 #packages .td.col-2:nth-child(1),
 #packages .th.col-2:nth-child(1) {
-    flex: 0 0 180px !important;
+    flex: 0 0 clamp(120px, 18%, 220px) !important;
     font-weight: 600;
     white-space: normal !important;
     word-break: break-word !important;
@@ -7392,11 +7392,12 @@ body.modal-overlay-active #modal_overlay {
 
 #packages .td.col-2:nth-child(2),
 #packages .th.col-2:nth-child(2) {
-    flex: 0 0 120px !important;
+    flex: 0 0 clamp(190px, 30%, 420px) !important;
     font-family: "JetBrains Mono", "Fira Code", "Courier New", monospace;
     font-size: 0.85rem;
     white-space: normal !important;
-    word-break: break-all !important;
+    overflow-wrap: anywhere !important;
+    word-break: normal !important;
     color: var(--proton-accent);
     background: rgba(74, 143, 231, 0.05);
     font-weight: 500;
@@ -7404,8 +7405,9 @@ body.modal-overlay-active #modal_overlay {
 
 #packages .td.col-1:nth-child(3),
 #packages .th.col-1:nth-child(3) {
-    flex: 0 0 100px !important;
-    text-align: center;
+    flex: 0 0 136px !important;
+    text-align: right !important;
+    font-variant-numeric: tabular-nums;
     color: var(--proton-muted);
     font-size: 0.875rem;
     white-space: nowrap;
@@ -7418,7 +7420,7 @@ body.modal-overlay-active #modal_overlay {
 #packages .td:nth-child(4),
 #packages .th:nth-child(4) {
     flex: 1 1 auto !important;
-    min-width: 250px !important;
+    min-width: 0 !important;
     color: var(--proton-fg-secondary);
     font-size: 0.9rem;
     line-height: 1.6;
@@ -7433,10 +7435,9 @@ body.modal-overlay-active #modal_overlay {
 
 #packages .td.cbi-section-actions:nth-child(5),
 #packages .th.cbi-section-actions:nth-child(5) {
-    flex: 0 0 160px !important;
+    flex: 0 0 clamp(128px, 14%, 160px) !important;
     text-align: right;
-    justify-content: flex-end;
-    min-width: 160px !important;
+    min-width: 0 !important;
 }
 
 #packages .tr.cbi-section-table-titles .th {
@@ -7447,12 +7448,13 @@ body.modal-overlay-active #modal_overlay {
     text-transform: uppercase !important;
     color: var(--proton-fg) !important;
     background: transparent !important;
+    white-space: nowrap !important;
 }
 
 #packages .cbi-button,
 #packages button {
     white-space: normal !important;
-    padding: 8px 14px !important;
+    padding: 7px 12px !important;
     font-size: 0.85rem !important;
     border-radius: var(--proton-radius);
     cursor: pointer;
@@ -7461,7 +7463,8 @@ body.modal-overlay-active #modal_overlay {
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
     text-align: center !important;
     word-wrap: break-word !important;
-    min-width: 120px !important;
+    min-width: 0 !important;
+    max-width: 100%;
 }
 
 #packages .cbi-button-action,
@@ -7473,7 +7476,7 @@ body.modal-overlay-active #modal_overlay {
 
 #packages .cbi-button-action:hover,
 #packages .cbi-button-positive:hover {
-    transform: translateY(-2px) scale(1.05);
+    transform: none;
     box-shadow: 0 4px 12px rgba(56, 161, 105, 0.4);
 }
 
@@ -7492,7 +7495,7 @@ body.modal-overlay-active #modal_overlay {
 #packages .cbi-button-negative:hover {
     background: rgba(255, 107, 107, 0.3) !important;
     border-color: var(--proton-danger) !important;
-    transform: translateY(-2px) scale(1.05);
+    transform: none;
     box-shadow: 0 4px 12px rgba(229, 62, 62, 0.4);
 }
 
@@ -7905,8 +7908,9 @@ body.modal-overlay-active #modal_overlay {
         font-size: 0.8rem !important;
         color: var(--proton-muted) !important;
         font-family: monospace !important;
-        word-break: break-all !important;
+        word-break: normal !important;
         overflow-wrap: anywhere !important;
+        white-space: normal !important;
         display: block !important;
         align-self: center !important;
     }
