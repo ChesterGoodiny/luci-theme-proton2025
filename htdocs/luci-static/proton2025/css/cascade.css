@@ -2138,6 +2138,19 @@ table {
     margin-bottom: 24px;
 }
 
+/* Keep wide routing tables inside their own section when the sidebar is open. */
+body[data-page="admin-status-routes"] #view .cbi-section {
+    overflow-x: auto;
+    container-type: inline-size;
+}
+
+@container (max-width: 720px) {
+    body[data-page="admin-status-routes"] #view table.table :is(th, td) {
+        padding-inline: 6px;
+        overflow-wrap: anywhere;
+    }
+}
+
 table:has(.cbi-section-actions) {
     overflow: visible;
 }
