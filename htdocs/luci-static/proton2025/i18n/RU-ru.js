@@ -1,4 +1,6 @@
 window.ProtonTranslations = {
+  "Language pack": "Языковой пакет",
+  "Installed": "Установлен",
   "Preview build. Install a new build manually.": "Тестовая сборка. Новую версию установите вручную.",
   "Services Monitor": "Мониторинг сервисов",
   "Widget Settings": "Настройки виджетов",
@@ -609,9 +611,149 @@ window.ProtonTranslations = {
   "Overview": "Обзор",
   "Interfaces": "Интерфейсы",
   "Wireless": "Wi-Fi",
-  "Firewall": "Межсетевой экран",
   "Routes": "Маршруты",
-  "System": "Система",
   "Menu": "Меню",
-  "Quick navigation": "Быстрая навигация"
+  "Quick navigation": "Быстрая навигация",
+  "Actions menu": "Меню действий",
+  "Breadcrumb": "Навигационная цепочка",
+  "Close menu": "Закрыть меню",
+  "Close alert": "Закрыть уведомление",
+  "Toggle word wrap": "Переключить перенос строк",
+  "Toggle timestamps": "Переключить временные метки",
+  "Copy log to clipboard": "Копировать журнал в буфер обмена",
+  "Download log": "Скачать журнал",
+  "Scroll to top": "Прокрутить вверх",
+  "Scroll to bottom": "Прокрутить вниз",
+  "Toggle fullscreen": "Переключить полноэкранный режим",
+  "Log viewer": "Просмотр журнала",
+  "Refresh data": "Обновить данные",
+  "Retry": "Повторить",
+  "Optional custom CSS rules": "Дополнительные пользовательские CSS-правила",
+  "Reload to apply": "Перезагрузить для применения",
+  "Translation unavailable.": "Перевод недоступен.",
+  "Using English.": "Используется английский.",
+  "Checking…": "Проверка…",
+  "Installing…": "Установка…",
+  "Cannot download release checksums. Check connectivity.": "Не удалось скачать контрольные суммы выпуска. Проверьте подключение.",
+  "Package or SHA-256 digest unavailable.": "Пакет или хеш SHA-256 недоступен.",
+  "Download failed. Check connectivity.": "Ошибка загрузки. Проверьте подключение.",
+  "Checksum mismatch. Package rejected.": "Контрольная сумма не совпадает. Пакет отклонён.",
+  "Theme version changed. Reload this page.": "Версия темы изменилась. Перезагрузите страницу.",
+  "Install failed. Check free space and the package manager.": "Ошибка установки. Проверьте свободное место и менеджер пакетов.",
+  "Installation timed out.": "Время установки истекло.",
+  "LuCI is unreachable.": "LuCI недоступен.",
+  "Theme update permission required.": "Требуется разрешение на обновление темы.",
+  "Test build. Install %s from the same ZIP.": "Тестовая сборка. Установите %s из того же ZIP.",
+};
+
+window.ProtonActionKeywords = {
+  "switch-theme-mode": [
+    "тема",
+    "режим",
+    "темная",
+    "светлая",
+    "авто"
+  ],
+  "toggle-sidebar": [
+    "боковая",
+    "панель",
+    "меню",
+    "свернуть"
+  ],
+  "open-theme-settings": [
+    "настройки",
+    "темы",
+    "оформление"
+  ],
+  "rebuild-search-index": [
+    "поиск",
+    "индекс",
+    "пересобрать",
+    "кэш"
+  ],
+  "reboot-router": [
+    "перезагрузка",
+    "перезагрузить",
+    "роутер"
+  ]
+};
+
+window.ProtonSearchLocale = {
+  "status-overview": {
+    title: "Статус › Обзор",
+    category: "Статус",
+    description:
+      "Панель состояния, аптайм, процессор, память и сводка роутера",
+    keywords: ["главная", "обзор", "статус", "аптайм", "память", "нагрузка"],
+  },
+  "status-temperature": {
+    title: "Статус › Температура",
+    category: "Статус",
+    description: "Термодатчики, температура чипа и пиковые значения",
+    keywords: ["температура", "темп", "датчик", "датчики", "нагрев", "термо"],
+  },
+  "network-interfaces": {
+    title: "Сеть › Интерфейсы",
+    category: "Сеть",
+    description: "LAN, WAN, мосты, IP-адресация и шлюзы",
+    keywords: ["интерфейс", "интерфейсы", "шлюз", "адрес", "бридж", "мост"],
+  },
+  "network-wireless": {
+    title: "Сеть › Wi-Fi",
+    category: "Сеть",
+    description:
+      "Радиомодули Wi-Fi, SSID, каналы, шифрование и гостевые сети",
+    keywords: [
+      "вайфай",
+      "wi fi",
+      "беспроводная",
+      "сеть",
+      "гостевая",
+      "канал",
+    ],
+  },
+  "network-firewall": {
+    title: "Сеть › Межсетевой экран",
+    category: "Сеть",
+    description: "Зоны, NAT, проброс портов, переадресация и правила трафика",
+    keywords: ["фаервол", "fire wall", "проброс", "порт", "правило", "зона"],
+  },
+  "network-dhcp": {
+    title: "Сеть › DHCP и DNS",
+    category: "Сеть",
+    description: "Аренды DHCP, DNS, статические хосты и разрешение имён",
+    keywords: ["днс", "аренда", "хост", "хостнейм", "имя узла"],
+  },
+  "system-system": {
+    title: "Система › Система",
+    category: "Система",
+    description: "Имя хоста, часовой пояс, NTP, язык, логирование и пароль",
+    keywords: [
+      "система",
+      "хостнейм",
+      "часовой пояс",
+      "пароль",
+      "лог",
+      "язык",
+    ],
+  },
+  "system-startup": {
+    title: "Система › Автозагрузка",
+    category: "Система",
+    description: "Скрипты init, сервисы, автозапуск и загрузка системы",
+    keywords: ["автозагрузка", "сервисы", "службы", "запуск", "демон"],
+  },
+  "system-software": {
+    title: "Система › ПО",
+    category: "Система",
+    description: "Менеджер пакетов, репозитории, установка и обновления",
+    keywords: [
+      "пакеты",
+      "пакет",
+      "репозиторий",
+      "установить",
+      "обновить",
+      "плагин",
+    ],
+  },
 };

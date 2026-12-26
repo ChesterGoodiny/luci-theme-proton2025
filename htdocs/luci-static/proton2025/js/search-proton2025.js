@@ -2556,7 +2556,7 @@
       return response.json();
     }
 
-    const response = await fetch("/ubus/", {
+    const response = await fetch((window.L && L.env && L.env.ubuspath) || "/ubus/", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(requestBody),
@@ -2691,7 +2691,7 @@
           {
             category: translate("Network interfaces"),
             description: details.join(" · "),
-            keywords: keywords,
+            keywords,
             boost: 20,
           },
           buildLiveNavigateHref("admin/network/network"),
@@ -2779,7 +2779,7 @@
           {
             category: translate("Network interfaces"),
             description: details.join(" · "),
-            keywords: keywords,
+            keywords,
             boost: 18,
           },
           buildLiveNavigateHref("admin/network/network"),
@@ -2819,7 +2819,7 @@
           {
             category: translate("WiFi"),
             description: details.join(" · "),
-            keywords: keywords,
+            keywords,
             boost: 24,
           },
           buildLiveNavigateHref("admin/network/wireless"),
@@ -2849,7 +2849,7 @@
           {
             category: translate("DHCP"),
             description: details.join(" · "),
-            keywords: keywords,
+            keywords,
             boost: 16,
           },
           buildLiveNavigateHref("admin/network/dhcp"),
@@ -3286,11 +3286,6 @@
           "auto",
           "switch",
           "toggle",
-          "тема",
-          "режим",
-          "темная",
-          "светлая",
-          "авто",
         ],
         description: translate("Cycle theme appearance between Auto, Light, and Dark"),
         run: () => {
@@ -3320,10 +3315,6 @@
           "rail",
           "top",
           "layout",
-          "боковая",
-          "панель",
-          "меню",
-          "свернуть",
         ],
         description: translate("Collapse/expand the sidebar or switch between top and side menu"),
         run: () => {
@@ -3353,9 +3344,6 @@
           "proton2025",
           "appearance",
           "accent",
-          "настройки",
-          "темы",
-          "оформление",
         ],
         description: translate("Open Proton2025 appearance and layout settings"),
         run: () => {
@@ -3373,10 +3361,6 @@
           "index",
           "cache",
           "refresh",
-          "поиск",
-          "индекс",
-          "пересобрать",
-          "кэш",
         ],
         description: translate("Open search index tools to rebuild or refresh cached entries"),
         run: () => {
@@ -3392,9 +3376,6 @@
           "reboot",
           "restart",
           "power",
-          "перезагрузка",
-          "перезагрузить",
-          "роутер",
         ],
         description: translate("Open System → Reboot page"),
         run: () => {
@@ -3406,6 +3387,9 @@
 
   function collectQuickActions(indexedItems) {
     getQuickActions().forEach((action) => {
+      const keywords = action.keywords.concat(
+        window.ProtonActionKeywords?.[action.id] || [],
+      );
       const entry = {
         text: action.text,
         href: "#proton-action-" + action.id,
@@ -3413,13 +3397,13 @@
         altTexts: [],
         semanticProfiles: [
           {
-            keywords: action.keywords || [],
+            keywords,
             category: translate("Action"),
             description: action.description || "",
             boost: 10,
           },
         ],
-        semanticKeywords: dedupeStrings(action.keywords || []),
+        semanticKeywords: dedupeStrings(keywords),
         semanticCategories: [translate("Action")],
         semanticDescription: action.description || "",
         semanticBoost: 10,

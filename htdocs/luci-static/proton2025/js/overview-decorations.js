@@ -621,7 +621,7 @@
       const label =
         button.textContent && button.textContent.trim()
           ? button.textContent.trim()
-          : "Обновить данные";
+          : (window.protonT ? window.protonT("Refresh data") : "Refresh data");
       button.textContent = "↻";
       if (!button.getAttribute("title")) button.setAttribute("title", label);
       if (!button.getAttribute("aria-label"))

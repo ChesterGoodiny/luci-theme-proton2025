@@ -1,6 +1,6 @@
 # luci-theme-proton2025
 
-Version 1.5.0.1 keeps your density setting when you change presets and shows breadcrumbs only in sidebar mode. German, Spanish, French and Portuguese now use separate language packages.
+English is built in. LuCI downloads the selected translation and its search vocabulary together.
 
 A dark LuCI theme for OpenWrt 23.05+ (ucode) with an optional light mode, a
 built-in page search and theme settings inside the LuCI UI.
@@ -72,9 +72,11 @@ package by hand, take the exact file name from the
 
 ### Language packages
 
-German (de), French (fr), Spanish (es) and Portuguese (pt) are available
-as separate packages named `luci-i18n-proton2025-<code>`. English, Russian,
-Ukrainian, Italian, Polish and both Chinese variants remain bundled.
+Separate `luci-i18n-proton2025-<code>` packages provide German (de), Spanish (es),
+French (fr), Portuguese (pt), Ukrainian (uk), Italian (it), Polish (pl), Simplified
+Chinese (zh-cn), Traditional Chinese (zh-tw) and Russian (ru). For offline use,
+install the matching language package alongside the theme. Russian keyboard layout
+correction and transliteration work even without the Russian package.
 
 The installer fetches the selected translation from the same GitHub release.
 With **Auto**, after a language change or after an upgrade, the first signed-in

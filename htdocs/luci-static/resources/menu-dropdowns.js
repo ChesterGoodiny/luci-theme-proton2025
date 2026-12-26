@@ -100,7 +100,7 @@ return baseclass.extend({
         const toggle = document.createElement("button");
         toggle.className = "actions-toggle";
         toggle.innerHTML = "⋮";
-        toggle.setAttribute("aria-label", "Actions menu");
+        toggle.setAttribute("aria-label", window.protonT ? window.protonT("Actions menu") : "Actions menu");
         toggle.setAttribute("type", "button");
 
         const dropdown = document.createElement("div");
@@ -210,7 +210,7 @@ return baseclass.extend({
         const toggle = document.createElement("button");
         toggle.className = "actions-toggle";
         toggle.innerHTML = "⋮";
-        toggle.setAttribute("aria-label", "Actions menu");
+        toggle.setAttribute("aria-label", window.protonT ? window.protonT("Actions menu") : "Actions menu");
         toggle.setAttribute("type", "button");
 
         const dropdown = document.createElement("div");
@@ -323,7 +323,7 @@ return baseclass.extend({
         const toggle = document.createElement("button");
         toggle.className = "actions-toggle";
         toggle.innerHTML = "⋮";
-        toggle.setAttribute("aria-label", "Actions menu");
+        toggle.setAttribute("aria-label", window.protonT ? window.protonT("Actions menu") : "Actions menu");
         toggle.setAttribute("type", "button");
 
         const dropdown = document.createElement("div");

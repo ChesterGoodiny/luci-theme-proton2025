@@ -23,7 +23,7 @@ set -e
 
 PKG_NAME="luci-theme-proton2025"
 I18N_PREFIX="luci-i18n-proton2025-"
-I18N_LOCALES="de fr es pt"
+I18N_LOCALES="de es fr pt ru uk it pl zh-cn zh-tw"
 THEME_NAME="proton2025"
 
 PKG_IS_APK=0

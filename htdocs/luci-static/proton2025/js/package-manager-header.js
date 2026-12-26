@@ -122,10 +122,6 @@
       kind = "opkg";
     } else if (btn.classList.contains("cbi-button-action")) {
       kind = "upload";
-    } else if (/обновить|update/i.test(text)) {
-      kind = "update";
-    } else if (/загрузить|upload/i.test(text)) {
-      kind = "upload";
     }
     while (btn.firstChild) btn.removeChild(btn.firstChild);
     btn.appendChild(makeIcon(kind));
@@ -404,7 +400,7 @@
         // Пропускаем кнопки в группах фильтра/установки (с input) и пагинацию
         const holder = btn.closest(".control-group");
         if (holder && holder.querySelector("input")) return;
-        if (/«|»|prev|next/i.test(btn.textContent || "")) return;
+        if (btn.closest(".pagination, .pager, .cbi-page-actions") || /[«»]/.test(btn.textContent || "")) return;
         decorateActionButton(btn);
         actions.appendChild(btn);
       });

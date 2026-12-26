@@ -342,9 +342,14 @@ install_package() {
     # Auto is resolved by LuCI after login.
     local lang
     lang=$(uci -q get luci.main.lang 2>/dev/null || true)
-    lang=${lang%%[-_]*}
+    lang=$(printf '%s' "$lang" | tr 'A-Z_' 'a-z-')
     case "$lang" in
-        de|fr|es|pt)
+        zh-tw|zh-tw-*|zh-hk|zh-hk-*|zh-mo|zh-mo-*|zh-hant|zh-hant-*) lang=zh-tw ;;
+        zh|zh-*) lang=zh-cn ;;
+        *) lang=${lang%%-*} ;;
+    esac
+    case "$lang" in
+        de|es|fr|pt|ru|uk|it|pl|zh-cn|zh-tw)
             if [ -f /usr/libexec/proton2025-locale ]; then
                 info "Installing the matching translation ($lang)..."
                 sh /usr/libexec/proton2025-locale "$lang" || warn "Translation unavailable; using English"

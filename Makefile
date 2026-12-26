@@ -33,13 +33,20 @@ endef
 
 # luci.mk registers the main package during inclusion. Split the staged
 # htdocs tree before either package is assembled, leaving the source intact.
-PROTON_LOCALES:=de fr es pt
+PROTON_LOCALES:=de es fr pt ru uk it pl zh-cn zh-tw
 PROTON_DICT_de:=DE-de
 PROTON_DICT_fr:=FR-fr
 PROTON_DICT_es:=ES-es
 PROTON_DICT_pt:=PT-pt
+PROTON_DICT_ru:=RU-ru
+PROTON_DICT_uk:=UK-uk
+PROTON_DICT_it:=IT-it
+PROTON_DICT_pl:=PL-pl
+PROTON_DICT_zh-cn:=ZH-zh
+PROTON_DICT_zh-tw:=ZH-tw
 
 define ProtonSplitLocales
+	$(SED) 's/@PROTON_VERSION@/$(subst _rc,-rc,$(subst ~rc,-rc,$(PROTON_VERSION)))/g' $(PKG_BUILD_DIR)/ucode/template/themes/proton2025/*.ut
 	rm -f $(foreach lang,$(PROTON_LOCALES),$(PKG_BUILD_DIR)/htdocs/luci-static/proton2025/i18n/$(PROTON_DICT_$(lang)).js)
 	echo '$(PROTON_VERSION)-r$(PROTON_RELEASE)' > $(PKG_BUILD_DIR)/htdocs/luci-static/proton2025/i18n/theme.version
 endef

@@ -628,10 +628,11 @@ function installUpdate() {
 }
 
 
-const localeFiles = { de: 'DE-de', es: 'ES-es', fr: 'FR-fr', pt: 'PT-pt' };
+const localeFiles = { de: 'DE-de', es: 'ES-es', fr: 'FR-fr', pt: 'PT-pt',
+        ru: 'RU-ru', uk: 'UK-uk', it: 'IT-it', pl: 'PL-pl', 'zh-cn': 'ZH-zh', 'zh-tw': 'ZH-tw' };
 
 function localeStatus(locale) {
-        if (type(locale) != 'string' || !match(locale, /^(de|fr|es|pt)$/))
+        if (type(locale) != 'string' || index(keys(localeFiles), locale) < 0)
                 return { state: 'unsupported' };
 
         const dir = '/www/luci-static/proton2025/i18n/';
