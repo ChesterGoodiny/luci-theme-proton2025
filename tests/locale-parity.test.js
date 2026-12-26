@@ -18,7 +18,7 @@ function load(file) {
   const window = {};
   vm.runInNewContext(source, { window }, { timeout: 1000 });
   const ui = source.split("};")[0];
-  const entries = ui.match(/^\s*(?:"(?:[^"\\]|\\.)*"|[\w$]+)\s*:/gm);
+  const entries = ui.match(/^\s*(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|[\w$]+)\s*:/gm);
   assert.equal(entries.length, keys(window.ProtonTranslations).length, file + " duplicate UI key");
   return window;
 }
