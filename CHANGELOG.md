@@ -2,6 +2,25 @@
 
 All notable changes to luci-theme-proton2025. Source of truth: GitHub Releases.
 
+## [1.5.0.2]
+
+## Languages and search
+
+- English stays in the theme. Russian, Ukrainian, Italian, Polish, Simplified Chinese and Traditional Chinese now join German, Spanish, French and Portuguese as separate packages.
+- After login, LuCI fetches the matching translation for the installed theme version. If the download fails, English remains available. Offline users can install the matching language package from this release.
+- Search now uses the same language packages as the rest of the theme.
+
+## Overview and routing
+
+- Collapse individual Overview sections on OpenWrt 24.10. The browser remembers which sections you closed. On 25.12 the theme styles LuCI's own controls. Both follow the theme's corner radius setting.
+- Routing tables adapt to narrower panels with the sidebar open. Long IPv6 prefixes wrap within their cells.
+
+## Package manager
+
+- Fixed package counts for APK JSON lists (PR #141 by @SanzarRehman). Counters and shortcuts now stay on the package page and ignore outdated responses.
+- Package columns adjust to the available space. Loading and empty messages are centered.
+- Local uploads are isolated by session. Installing an untrusted APK requires explicit confirmation.
+
 ## [1.5.0.1]
 
 ## Interface and navigation
